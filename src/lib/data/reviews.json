@@ -2,20 +2,36 @@
   "placeholderImg": "/assets/reviews/default-placeholder.svg",
   "reviews": [
     {
-      "id": "rev_1795754165316",
+      "id": "rev_1795791119921",
       "author": "Vatsal PATEL",
-      "role": "zxc",
-      "text": "zxcxz",
-      "stars": 4,
+      "role": "Client Partner",
+      "text": "mhvmbnm",
+      "stars": 2,
       "img": "",
       "shape": "circle",
       "color": "#FFE499",
       "live": false,
       "source": "deck",
-      "kind": "review",
+      "kind": "rating",
       "deckSlug": "india-supply-chain-summit",
       "deckTitle": "Linkedin Posts",
-      "createdAt": "2026-11-27T04:36:05.316Z"
+      "createdAt": "2026-11-27T14:51:59.921Z"
+    },
+    {
+      "id": "rev_1795791109660",
+      "author": "Vatsal PATEL",
+      "role": "Client Partner",
+      "text": "",
+      "stars": 2,
+      "img": "",
+      "shape": "circle",
+      "color": "#D6FFFA",
+      "live": false,
+      "source": "deck",
+      "kind": "rating",
+      "deckSlug": "india-supply-chain-summit",
+      "deckTitle": "Linkedin Posts",
+      "createdAt": "2026-11-27T14:51:49.660Z"
     },
     {
       "id": "seed-1",

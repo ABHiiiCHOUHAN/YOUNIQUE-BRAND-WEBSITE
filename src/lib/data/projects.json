@@ -18,7 +18,7 @@
         "label": "crafted"
       },
       {
-        "val": "1+ year",
+        "val": "4+ year",
         "label": "experience"
       }
     ],
@@ -615,23 +615,23 @@
     "year": "2024",
     "tone": "purple",
     "icon": "📦",
-    "cover": "https://picsum.photos/800/600?random=110",
+    "cover": "/assets/packaging/cover.jpg",
     "desc": "Tangible brand experiences.",
     "fullDesc": "We design and engineer product packaging that stands out on shelves and delivers memorable unboxing experiences, blending form, function, and aesthetics seamlessly.",
     "gallery": [
       {
         "type": "image",
-        "url": "https://picsum.photos/1200/800?random=111",
+        "url": "/assets/packaging/1.jpg",
         "title": "Box Structural Concept"
       },
       {
         "type": "image",
-        "url": "https://picsum.photos/900/1200?random=112",
+        "url": "/assets/packaging/2.jpg",
         "title": "Product Label Design"
       },
       {
         "type": "image",
-        "url": "https://picsum.photos/800/800?random=113",
+        "url": "/assets/packaging/3.jpg",
         "title": "Sustainable Inner Trays"
       },
       {

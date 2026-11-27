@@ -55,9 +55,14 @@
 	function centerActiveThumbnail(index) {
 		if (!thumbnailTrackRef) return;
 		const cards = thumbnailTrackRef.querySelectorAll('.thumbnail-card');
-		if (cards[index]) {
-			cards[index].scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
-		}
+		const card = cards[index];
+		if (!card) return;
+		const targetLeft =
+			card.offsetLeft - thumbnailTrackRef.clientWidth / 2 + card.offsetWidth / 2;
+		thumbnailTrackRef.scrollTo({
+			left: Math.max(0, targetLeft),
+			behavior: 'smooth'
+		});
 	}
 
 	function scrollThumbnails(direction) {
@@ -296,7 +301,6 @@
 				<div class="video-thumbnails-section">
 					<div class="thumbnails-header">
 						<div class="thumbnails-title-group">
-							<span class="live-dot"></span>
 							<h3 class="thumbnails-heading">CURATED CUTS & REELS</h3>
 							<span class="counter-badge">
 								{selectedVideoIndex + 1} / {(data.project.gallery || []).length}
@@ -776,7 +780,7 @@
 		min-height: 100vh;
 		padding-top: 6rem;
 		padding-bottom: 6rem;
-		overflow-x: hidden;
+		overflow-x: clip;
 	}
 
 	.gallery-header {
@@ -1710,27 +1714,6 @@
 		display: flex;
 		align-items: center;
 		gap: 0.75rem;
-	}
-
-	.live-dot {
-		width: 8px;
-		height: 8px;
-		border-radius: 50%;
-		background: #6bdac9;
-		box-shadow: 0 0 10px #6bdac9;
-		animation: livePulse 2s infinite ease-in-out;
-	}
-
-	@keyframes livePulse {
-		0%,
-		100% {
-			opacity: 1;
-			transform: scale(1);
-		}
-		50% {
-			opacity: 0.4;
-			transform: scale(0.85);
-		}
 	}
 
 	.thumbnails-heading {
