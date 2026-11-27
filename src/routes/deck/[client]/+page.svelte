@@ -24,6 +24,7 @@
 	let submittedReviewId = $state('');
 
 	let showReviewModal = $state(false);
+	let showReviewThanksModal = $state(false);
 	let reviewerName = $state('');
 	let reviewerRole = $state('');
 	let reviewText = $state('');
@@ -81,14 +82,23 @@
 		reviewError = '';
 	}
 
+	function closeReviewThanksModal() {
+		showReviewThanksModal = false;
+	}
+
 	function handleWindowKeydown(e) {
-		if (e.key === 'Escape' && showReviewModal) {
-			closeReviewModal();
+		if (e.key === 'Escape') {
+			if (showReviewThanksModal) closeReviewThanksModal();
+			else if (showReviewModal) closeReviewModal();
 		}
 	}
 
 	async function submitReview(e) {
 		e.preventDefault();
+		if (!reviewerName.trim()) {
+			reviewError = 'Please enter your name.';
+			return;
+		}
 		if (!reviewText.trim()) {
 			reviewError = 'Please write a short sentence or choose "No thanks".';
 			return;
@@ -113,6 +123,7 @@
 				reviewDone = true;
 				showReviewModal = false;
 				reviewText = '';
+				showReviewThanksModal = true;
 			} else {
 				const err = await res.json().catch(() => ({}));
 				reviewError = err.error || 'Unable to send review.';
@@ -511,11 +522,12 @@
 
 			<form class="feedback-form" onsubmit={submitReview}>
 				<label class="field">
-					<span class="field-caption">YOUR NAME (OPTIONAL)</span>
+					<span class="field-caption">YOUR NAME</span>
 					<input
 						type="text"
 						bind:value={reviewerName}
 						maxlength="120"
+						required
 						placeholder="e.g. Jordan Lee"
 					/>
 				</label>
@@ -553,6 +565,47 @@
 					</button>
 				</div>
 			</form>
+		</div>
+	</div>
+{/if}
+
+{#if showReviewThanksModal}
+	<div
+		class="modal-backdrop"
+		role="presentation"
+		onclick={(e) => {
+			if (e.target === e.currentTarget) closeReviewThanksModal();
+		}}
+	>
+		<div
+			class="review-modal sheet"
+			role="dialog"
+			aria-modal="true"
+			aria-labelledby="review-thanks-title"
+		>
+			<div class="modal-topbar">
+				<span class="eyebrow">REVIEW SUBMITTED</span>
+				<button
+					type="button"
+					class="modal-close"
+					onclick={closeReviewThanksModal}
+					aria-label="Close popup"
+					title="Close"
+				>
+					×
+				</button>
+			</div>
+
+			<h3 id="review-thanks-title" class="modal-title">Thank you! Your review has been submitted.</h3>
+			<p class="modal-sub">
+				We truly appreciate you taking a moment to share your feedback.
+			</p>
+
+			<div class="modal-actions">
+				<button type="button" class="btn-open-asset" onclick={closeReviewThanksModal}>
+					Done
+				</button>
+			</div>
 		</div>
 	</div>
 {/if}
@@ -703,6 +756,10 @@
 			box-shadow 0.15s ease;
 		appearance: none;
 		box-sizing: border-box;
+	}
+
+	textarea {
+		resize: none;
 	}
 
 	input::placeholder,
