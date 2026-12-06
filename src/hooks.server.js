@@ -1,5 +1,9 @@
 import { json, redirect } from '@sveltejs/kit';
+import path from 'path';
 import { verifySessionToken, COOKIE_NAME } from '$lib/server/auth.js';
+import { readJson } from '$lib/server/jsonStore.js';
+
+const SETTINGS_PATH = path.resolve('src/lib/data/settings.json');
 
 export async function handle({ event, resolve }) {
 	const { pathname } = event.url;
@@ -9,6 +13,23 @@ export async function handle({ event, resolve }) {
 	const token = event.cookies.get(COOKIE_NAME);
 	const isAuthenticated = verifySessionToken(token);
 	event.locals.isAdmin = isAuthenticated;
+
+	// 0. Maintenance Mode Gate (allows /maintenance, /admin, /api, and static assets)
+	const isMaintenanceExempt =
+		pathname === '/maintenance' ||
+		pathname.startsWith('/admin') ||
+		pathname.startsWith('/api') ||
+		pathname.startsWith('/assets') ||
+		pathname.startsWith('/_app') ||
+		pathname === '/favicon.ico' ||
+		pathname === '/robots.txt';
+
+	if (!isMaintenanceExempt) {
+		const settings = await readJson(SETTINGS_PATH, {});
+		if (settings?.maintenanceMode) {
+			throw redirect(307, '/maintenance');
+		}
+	}
 
 	// 1. Route Guard for /admin pages
 	if (pathname.startsWith('/admin')) {

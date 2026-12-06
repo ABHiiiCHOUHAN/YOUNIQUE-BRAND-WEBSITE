@@ -96,7 +96,7 @@
 				</div>
 			</div>
 			<p class="hero-subtext">
-				We do things differently—crafting visual identities and digital spaces that actually stop
+				We do things differently: crafting visual identities and digital spaces that actually stop
 				the scroll.
 			</p>
 

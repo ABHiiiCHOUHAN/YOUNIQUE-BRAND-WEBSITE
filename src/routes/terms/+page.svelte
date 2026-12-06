@@ -1,5 +1,5 @@
 <svelte:head>
-	<title>Terms of Service — YOUNIQUE STUDIO</title>
+	<title>Terms of Service | YOUNIQUE STUDIO</title>
 </svelte:head>
 
 <section class="legal-wrap page-transition">

@@ -141,8 +141,8 @@
 <svelte:head>
 	<title
 		>{data.unlocked
-			? `${data.deck.title} — Client Deck`
-			: `${data.clientName} — Private Deck`} | YOUNIQUE</title
+			? `${data.deck.title} | Client Deck`
+			: `${data.clientName} | Private Deck`} | YOUNIQUE</title
 	>
 	<meta name="robots" content="noindex, nofollow" />
 </svelte:head>
@@ -426,7 +426,7 @@
 									}}
 									onmouseenter={() => (hoverStars = star)}
 									onmouseleave={() => (hoverStars = 0)}
-									aria-label="{star} {star === 1 ? 'star' : 'stars'} — {STAR_LABELS[star]}"
+									aria-label="{star} {star === 1 ? 'star' : 'stars'}: {STAR_LABELS[star]}"
 									aria-checked={selectedStars === star}
 									role="radio"
 								>

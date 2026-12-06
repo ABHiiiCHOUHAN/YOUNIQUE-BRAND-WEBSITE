@@ -35,6 +35,7 @@
 		detail = 64,
 		disabled = false,
 		resetKey = 0,
+		zoom = 1,
 		onStateChange = undefined,
 		onError = undefined,
 		className = '',
@@ -308,6 +309,7 @@
 	let pathCache = null;
 	let resetFn = null;
 	let cancelFn = null;
+	let setZoomFn = null;
 
 	const shadowFilter = $derived(
 		shadow
@@ -571,6 +573,8 @@
 			const scene = new THREE.Scene();
 			scene.add(sheet);
 			const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 10000);
+			camera.zoom = clamp(finite(zoom, 1), 0.5, 2.5);
+			const zoomSpring = spring(camera.zoom);
 			const ambient = new THREE.HemisphereLight(0xffffff, 0xa4a0b0, 1.35);
 			scene.add(ambient);
 
@@ -763,6 +767,13 @@
 							s === amount || s === memory ? duration : 0.42,
 							reduceMotion || keyboard
 						) || moving;
+				const zoomMoving = advance(zoomSpring, dt, 0.22, reduceMotion);
+				moving = zoomMoving || moving;
+				if (Math.abs(camera.zoom - zoomSpring.value) > 0.0001) {
+					camera.zoom = zoomSpring.value;
+					camera.updateProjectionMatrix();
+					camera.updateMatrixWorld();
+				}
 				peak = Math.max(peak, amount.value);
 				deform();
 				sheet.rotation.set(tiltX.value, tiltY.value, baseRotation);
@@ -921,6 +932,10 @@
 
 			resetFn = reset;
 			cancelFn = () => finish(true);
+			setZoomFn = (nextZoom) => {
+				zoomSpring.target = clamp(finite(nextZoom, 1), 0.5, 2.5);
+				wake();
+			};
 
 			function start() {
 				held = true;
@@ -1221,6 +1236,12 @@
 	$effect(() => {
 		if (disabled && cancelFn) {
 			cancelFn();
+		}
+	});
+
+	$effect(() => {
+		if (setZoomFn) {
+			setZoomFn(zoom);
 		}
 	});
 </script>

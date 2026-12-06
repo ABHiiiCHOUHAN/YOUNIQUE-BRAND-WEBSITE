@@ -4,7 +4,106 @@
 	import * as THREE from 'three';
 	import { gsap } from 'gsap';
 
-	let { items = [] } = $props();
+	let { items = [], onFocusChange = undefined } = $props();
+
+	let activeBgColor = $state(null);
+	let activeTextColor = $state('#fffaf4');
+
+	function extractPrimaryLogoColor(img) {
+		try {
+			const size = 48;
+			const canvas = document.createElement('canvas');
+			canvas.width = size;
+			canvas.height = size;
+			const ctx = canvas.getContext('2d', { willReadFrequently: true });
+			if (!ctx) return { bg: '#262626', text: '#fffaf4' };
+
+			ctx.drawImage(img, 0, 0, size, size);
+			const { data } = ctx.getImageData(0, 0, size, size);
+
+			const chromaticBuckets = new Map();
+			const darkBuckets = new Map();
+
+			for (let i = 0; i < data.length; i += 4) {
+				const a = data[i + 3];
+				if (a < 140) continue;
+
+				const r = data[i];
+				const g = data[i + 1];
+				const b = data[i + 2];
+
+				const max = Math.max(r, g, b);
+				const min = Math.min(r, g, b);
+				const sat = max === 0 ? 0 : (max - min) / max;
+				const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+
+				// Never pick white or near-white backgrounds
+				if (lum > 0.82 || (lum > 0.7 && sat < 0.22)) continue;
+
+				const qr = Math.min(255, Math.round(r / 16) * 16);
+				const qg = Math.min(255, Math.round(g / 16) * 16);
+				const qb = Math.min(255, Math.round(b / 16) * 16);
+				const key = `${qr},${qg},${qb}`;
+
+				if (sat >= 0.18) {
+					const prev = chromaticBuckets.get(key) || { r: 0, g: 0, b: 0, count: 0, satSum: 0 };
+					prev.r += r;
+					prev.g += g;
+					prev.b += b;
+					prev.count += 1;
+					prev.satSum += sat;
+					chromaticBuckets.set(key, prev);
+				} else if (lum <= 0.7) {
+					const prev = darkBuckets.get(key) || { r: 0, g: 0, b: 0, count: 0 };
+					prev.r += r;
+					prev.g += g;
+					prev.b += b;
+					prev.count += 1;
+					darkBuckets.set(key, prev);
+				}
+			}
+
+			let winner = null;
+			let bestScore = -1;
+
+			for (const b of chromaticBuckets.values()) {
+				const avgSat = b.satSum / b.count;
+				const score = b.count * (1 + avgSat * 4.5);
+				if (score > bestScore) {
+					bestScore = score;
+					winner = {
+						r: Math.round(b.r / b.count),
+						g: Math.round(b.g / b.count),
+						b: Math.round(b.b / b.count)
+					};
+				}
+			}
+
+			if (!winner) {
+				let bestDark = -1;
+				for (const b of darkBuckets.values()) {
+					if (b.count > bestDark) {
+						bestDark = b.count;
+						winner = {
+							r: Math.round(b.r / b.count),
+							g: Math.round(b.g / b.count),
+							b: Math.round(b.b / b.count)
+						};
+					}
+				}
+			}
+
+			if (!winner) return { bg: '#2b2b2b', text: '#fffaf4' };
+
+			const winLum = (0.299 * winner.r + 0.587 * winner.g + 0.114 * winner.b) / 255;
+			return {
+				bg: `rgb(${winner.r}, ${winner.g}, ${winner.b})`,
+				text: winLum > 0.6 ? '#141414' : '#fffaf4'
+			};
+		} catch {
+			return { bg: '#2b2b2b', text: '#fffaf4' };
+		}
+	}
 
 	let container;
 	let scene, camera, renderer, group;
@@ -59,8 +158,8 @@
 	function init() {
 		const isMobile = window.innerWidth < 768;
 		if (isMobile) {
-			radius = 4.8;
-			baseScale = 1.75;
+			radius = 5.2;
+			baseScale = 2.35;
 		} else {
 			radius = 10;
 			baseScale = 3;
@@ -73,7 +172,7 @@
 			0.1,
 			1000
 		);
-		camera.position.z = isMobile ? 30 : 25;
+		camera.position.z = isMobile ? 17.5 : 25;
 
 		renderer = new THREE.WebGLRenderer({
 			antialias: true,
@@ -100,7 +199,13 @@
 
 			const loader = new THREE.TextureLoader();
 			const texturePath = item.image || item.url || item;
-			const texture = loader.load(texturePath);
+			const texture = loader.load(texturePath, (loadedTex) => {
+				if (loadedTex?.image) {
+					const extracted = extractPrimaryLogoColor(loadedTex.image);
+					sprite.userData.primaryColor = extracted.bg;
+					sprite.userData.textColor = extracted.text;
+				}
+			});
 
 			const material = new THREE.SpriteMaterial({
 				map: texture,
@@ -129,9 +234,9 @@
 		const height = container.clientHeight;
 
 		const isMobile = window.innerWidth < 768;
-		radius = isMobile ? 4.8 : 10;
-		baseScale = isMobile ? 1.75 : 3;
-		camera.position.z = isMobile ? 30 : 25;
+		radius = isMobile ? 5.2 : 10;
+		baseScale = isMobile ? 2.35 : 3;
+		camera.position.z = isMobile ? 17.5 : 25;
 
 		const phi = Math.PI * (3 - Math.sqrt(5));
 		group.children.forEach((sprite, i) => {
@@ -291,6 +396,10 @@
 		focusedObject = sprite;
 		focusedData = sprite.userData.data;
 
+		activeBgColor = sprite.userData.primaryColor || '#2b2b2b';
+		activeTextColor = sprite.userData.textColor || '#fffaf4';
+		onFocusChange?.({ color: activeBgColor, textColor: activeTextColor });
+
 		const worldPos = new THREE.Vector3();
 		sprite.getWorldPosition(worldPos);
 		group.remove(sprite);
@@ -332,6 +441,9 @@
 		const sprite = focusedObject;
 		focusedObject = null;
 		focusedData = null;
+		activeBgColor = null;
+		activeTextColor = '#fffaf4';
+		onFocusChange?.({ color: null, textColor: '#fffaf4' });
 
 		group.attach(sprite);
 		sprite.userData.inSphere = true;
@@ -435,6 +547,7 @@
 	bind:this={container}
 	class="infinite-menu-container"
 	class:has-focus={Boolean(focusedObject)}
+	style="background-color: {activeBgColor || 'transparent'};"
 	role="region"
 	aria-label="Interactive 3D Logo Sphere"
 	onpointerdown={handlePointerDown}
@@ -446,7 +559,7 @@
 		<div class="focus-overlay" transition:fade={{ duration: 250 }}>
 			<div
 				class="focus-details"
-				style="left: {focusScreenX}px; top: {focusScreenY}px;"
+				style="left: {focusScreenX}px; top: {focusScreenY}px; color: {activeTextColor};"
 			>
 				<div class="text-group">
 					<div class="industry">{focusedData.industry}</div>
@@ -462,11 +575,12 @@
 	.infinite-menu-container {
 		width: 100%;
 		height: 100%;
-		min-height: 420px;
+		min-height: 320px;
 		cursor: grab;
 		position: relative;
 		user-select: none;
 		background: transparent;
+		transition: background-color 0.65s cubic-bezier(0.22, 1, 0.36, 1);
 		overflow: hidden;
 		touch-action: none;
 		-webkit-tap-highlight-color: transparent;

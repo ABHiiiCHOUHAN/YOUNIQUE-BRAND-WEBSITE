@@ -4,6 +4,7 @@
 	import logoData from '$lib/data/logofolio.json';
 
 	let { data } = $props();
+	let domeBgColor = $state(null);
 
 	let logos = $derived(
 		logoData.map((d, i) => ({
@@ -13,7 +14,7 @@
 	);
 </script>
 
-<div class="logofolio-page">
+<div class="logofolio-page" style={domeBgColor ? `background-color: ${domeBgColor};` : ''}>
 	<header class="page-header">
 		<a href="/" class="back-link">← EXIT PROJECT</a>
 		<h1 class="logo-title">LOGOFOLIO | ARC</h1>
@@ -21,7 +22,7 @@
 
 	<section class="menu-wrap">
 		{#if logos.length > 0}
-			<InfiniteMenu items={logos} />
+			<InfiniteMenu items={logos} onFocusChange={(info) => (domeBgColor = info?.color || null)} />
 		{:else}
 			<div class="loading">CALIBRATING SYSTEM...</div>
 		{/if}
@@ -32,6 +33,7 @@
 	.logofolio-page {
 		min-height: 100vh;
 		background: #1c1c1c;
+		transition: background-color 0.65s cubic-bezier(0.22, 1, 0.36, 1);
 		color: #fff;
 		font-family: var(--font-secondary);
 		position: relative;

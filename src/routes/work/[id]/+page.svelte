@@ -1,20 +1,34 @@
 <script>
 	import { onMount } from 'svelte';
 	import { fly, fade } from 'svelte/transition';
+	import '$lib/styles/fonts/about.css';
 	import CircularGallery from '$lib/components/CircularGallery.svelte';
 	import Masonry from '$lib/components/Masonry.svelte';
 	import CardSwap from '$lib/components/CardSwap.svelte';
 	import InfiniteMenu from '$lib/components/InfiniteMenu.svelte';
 	import PaperCrumple from '$lib/components/PaperCrumple.svelte';
 	import DepthCarousel from '$lib/components/DepthCarousel.svelte';
+	import DigitalStage from '$lib/components/DigitalStage.svelte';
 	import logoData from '$lib/data/logofolio.json';
 
 	let { data } = $props();
 	let showPage = $state(false);
+	let domeBgColor = $state(null);
 
 	// Paper Crumple (Graphics & Print - Project 9)
 	let selectedPrintIndex = $state(0);
 	let paperResetKey = $state(0);
+	let paperZoom = $state(1);
+
+	function selectPrint(idx) {
+		selectedPrintIndex = idx;
+		paperZoom = 1;
+		paperResetKey += 1;
+	}
+
+	function stepPaperZoom(delta) {
+		paperZoom = Math.max(0.75, Math.min(1.85, +(paperZoom + delta).toFixed(2)));
+	}
 
 	// Video Showcase (Video Editing - Project 8)
 	let selectedVideoIndex = $state(0);
@@ -110,34 +124,6 @@
 	};
 
 	let currentSet = $derived(galleryGroups[currentGroupIdx] || []);
-	let activeBrowserTab = $state(0);
-
-	// Synchronized scrolling logic
-	let desktopContainer = $state(null);
-	let mobileContainer = $state(null);
-	let activeScrollTarget = $state(null);
-
-	const handleDesktopScroll = (e) => {
-		if (!mobileContainer || activeScrollTarget === 'mobile') return;
-		const target = e.target;
-		const maxScroll = target.scrollHeight - target.clientHeight;
-		if (maxScroll <= 0) return;
-		const pct = target.scrollTop / maxScroll;
-
-		const mobileMaxScroll = mobileContainer.scrollHeight - mobileContainer.clientHeight;
-		mobileContainer.scrollTop = pct * mobileMaxScroll;
-	};
-
-	const handleMobileScroll = (e) => {
-		if (!desktopContainer || activeScrollTarget === 'desktop') return;
-		const target = e.target;
-		const maxScroll = target.scrollHeight - target.clientHeight;
-		if (maxScroll <= 0) return;
-		const pct = target.scrollTop / maxScroll;
-
-		const desktopMaxScroll = desktopContainer.scrollHeight - desktopContainer.clientHeight;
-		desktopContainer.scrollTop = pct * desktopMaxScroll;
-	};
 </script>
 
 <svelte:head>
@@ -157,73 +143,84 @@
 		</svg>
 	</a>
 	<article class="deck-page" in:fly={{ y: 50, duration: 800, delay: 100 }} out:fade>
-		<!-- Section 1: Minimal Intro -->
+		<!-- Section 1: Minimal Intro (Unified Neo-Brutalist Frame across all work pages) -->
 		<section class="slide slide--intro">
-			<div class="grid">
-				<div class="col-left">
-					<span class="intro-kicker">{data.project.tag} | {data.project.year || '2024'}</span>
-					<h1 class="huge-title">{data.project.title.toUpperCase()}</h1>
-				</div>
-				<div class="col-right">
-					<div class="summary">
-						<p class="lead-statement">{data.project.desc}</p>
-						<p class="p-rich">
-							{data.project.fullDesc}
-						</p>
+			<div class="nb-intro-frame">
+				<div class="nb-top-grid">
+					<div class="nb-cell-left">
+						<h1 class="huge-title" aria-label={data.project.title.toUpperCase()}>
+							{#each data.project.id === 1 ? ['BRAND', 'IDENTITY'] : data.project.title.toUpperCase().split(' ') as line, li}
+								<span class="title-line">
+									{#each line.split('') as ch, ci}
+										<span
+											class="title-frame-char tf-{((li * 3 + ci) % 4) + 1}"
+											style="--ti: {li * 5 + ci};"
+											data-char={ch}
+										>{ch}</span>
+									{/each}
+								</span>
+							{/each}
+						</h1>
 					</div>
 
-					{#if data.project.id === 1}
-						<nav class="quick-nav-links" aria-label="Brand Identity Sections">
-							<a href="#logofolio" class="editorial-jump">
-								<span class="jump-num">01</span>
-								<span class="jump-label">LOGOFOLIO</span>
-								<span class="jump-arrow">&darr;</span>
-							</a>
-							<a href="#rebrands" class="editorial-jump">
-								<span class="jump-num">02</span>
-								<span class="jump-label">REBRANDING</span>
-								<span class="jump-arrow">&darr;</span>
-							</a>
+					<div class="nb-cell-right">
+						<div class="nb-copy-block">
+							{#if data.project.id === 1}
+								<p class="nb-headline">Systems engineered to be unmistakable.</p>
+								<p class="nb-sub">
+									Distinctive wordmarks, visual systems, and guidelines built to command attention.
+								</p>
+							{:else}
+								<p class="nb-headline">{data.project.desc}</p>
+								<p class="nb-sub">{data.project.fullDesc}</p>
+							{/if}
+						</div>
+
+						<nav class="nb-actions" aria-label="Section Navigation">
+							{#if data.project.id === 1}
+								<a href="#logofolio" class="nb-action-tab">LOGOFOLIO &darr;</a>
+								<a href="#visual-systems" class="nb-action-tab">VISUAL SYSTEMS &darr;</a>
+								<a href="#guidelines" class="nb-action-tab">GUIDELINES &darr;</a>
+							{:else}
+								<a href="#project-showcase" class="nb-action-tab">EXPLORE WORK &darr;</a>
+							{/if}
 						</nav>
+					</div>
+				</div>
+
+				<div class="nb-spec-strip" aria-label="Project Highlights">
+					{#if data.project.id === 1}
+						<div class="nb-spec-cell">WORDMARKS</div>
+						<div class="nb-spec-cell">VISUAL SYSTEMS</div>
+						<div class="nb-spec-cell">GUIDELINES</div>
+						<div class="nb-spec-cell nb-spec-accent">
+							<span class="nb-accent-tag">12+ LAUNCHES / 3 COUNTRIES</span>
+						</div>
+					{:else}
+						<div class="nb-spec-cell">{data.project.tag || 'STUDIO WORK'}</div>
+						<div class="nb-spec-cell">{data.project.year || '2024'}</div>
+						<div class="nb-spec-cell">
+							{data.project.stats?.[0]
+								? `${data.project.stats[0].val} ${data.project.stats[0].label}`.toUpperCase()
+								: 'CRAFTED IN-HOUSE'}
+						</div>
+						<div class="nb-spec-cell nb-spec-accent">
+							<span class="nb-accent-tag">
+								{(data.project.resultMetric || 'BUILT FOR IMPACT').toUpperCase()}
+							</span>
+						</div>
 					{/if}
 				</div>
 			</div>
-
-			{#if data.project.challenge || data.project.creativeDirection || data.project.resultMetric}
-				<div class="editorial-narrative">
-					{#if data.project.challenge}
-						<div class="editorial-item">
-							<div class="editorial-head">
-								<span class="editorial-num">01</span>
-								<span class="editorial-label">THE CHALLENGE</span>
-							</div>
-							<p class="editorial-copy">{data.project.challenge}</p>
-						</div>
-					{/if}
-					{#if data.project.creativeDirection}
-						<div class="editorial-item">
-							<div class="editorial-head">
-								<span class="editorial-num">02</span>
-								<span class="editorial-label">CREATIVE DIRECTION</span>
-							</div>
-							<p class="editorial-copy">{data.project.creativeDirection}</p>
-						</div>
-					{/if}
-					{#if data.project.resultMetric}
-						<div class="editorial-item editorial-item--outcome">
-							<div class="editorial-head">
-								<span class="editorial-num">03</span>
-								<span class="editorial-label">THE RESULT</span>
-							</div>
-							<p class="editorial-outcome">{data.project.resultMetric}</p>
-						</div>
-					{/if}
-				</div>
-			{/if}
 		</section>
 
 		<!-- Section 2: Carousel Bento Gallery -->
-		<section class="slide slide--gallery">
+		<section
+			id="project-showcase"
+			class="slide slide--gallery"
+			class:is-branding={data.project.id === 1}
+			style={data.project.id === 1 && domeBgColor ? `background-color: ${domeBgColor};` : ''}
+		>
 			{#if data.project.id === 7}
 				<div class="gallery-circular">
 					<CircularGallery
@@ -235,34 +232,118 @@
 				</div>
 			{:else if data.project.id === 1}
 				<!-- Special Split Content for Branding -->
-				<div id="logofolio" class="logofolio-3d-wrap">
+				<div
+					id="logofolio"
+					class="logofolio-3d-wrap"
+					style={domeBgColor ? `background-color: ${domeBgColor};` : ''}
+				>
 					<div class="gallery-label-header">
-						<h2 class="sub-label">01: LOGOFOLIO</h2>
+						<h2 class="sub-label">LOGOFOLIO</h2>
 					</div>
 
 					<div class="infinite-menu-embed">
-						<InfiniteMenu items={logos} />
+						<InfiniteMenu
+							items={logos}
+							onFocusChange={(info) => (domeBgColor = info?.color || null)}
+						/>
 					</div>
 				</div>
 
-				<div id="rebrands" class="gallery-label-header" style="margin-top: 10rem;">
-					<h2 class="sub-label">02: FULL REBRANDS</h2>
-				</div>
-				<div class="gallery-bento layout-1">
-					{#each data.project.gallery.slice(0, 5) as item, i}
-						<div class="gallery-cell cell-{i}">
-							<img src={item.url} alt={item.title} class="gallery-img" />
-							<div class="cell-overlay">{item.title}</div>
-						</div>
-					{/each}
-				</div>
-
-				<div class="gallery-header" style="margin-top: 4rem;">
-					<div class="nav-btns">
-						<button class="nav-btn" onclick={prevGroup} aria-label="Previous">←</button>
-						<button class="nav-btn" onclick={nextGroup} aria-label="Next">→</button>
+				<!-- Section: Visual Systems -->
+				<section id="visual-systems" class="brand-pillar-section">
+					<div class="brand-pillar-header">
+						<h2 class="sub-label">VISUAL SYSTEMS</h2>
+						<p class="brand-pillar-lead">
+							Modular grids, typographic hierarchies, color architecture, and repeatable brand assets.
+						</p>
 					</div>
-				</div>
+
+					<div class="brand-pillar-grid">
+						<article class="brand-pillar-card">
+							<div class="brand-placeholder-box" aria-hidden="true">
+								<span class="placeholder-tag">SYSTEM PREVIEW / COLOR</span>
+							</div>
+							<div class="brand-card-body">
+								<h3 class="brand-card-title">COLOR ARCHITECTURE</h3>
+								<p class="brand-card-copy">
+									Primary ink, surface, and high-contrast accent rules calibrated for digital and print.
+								</p>
+							</div>
+						</article>
+
+						<article class="brand-pillar-card">
+							<div class="brand-placeholder-box" aria-hidden="true">
+								<span class="placeholder-tag">SYSTEM PREVIEW / TYPE</span>
+							</div>
+							<div class="brand-card-body">
+								<h3 class="brand-card-title">TYPE HIERARCHY</h3>
+								<p class="brand-card-copy">
+									Expressive display weights paired with crisp geometric body scales.
+								</p>
+							</div>
+						</article>
+
+						<article class="brand-pillar-card">
+							<div class="brand-placeholder-box" aria-hidden="true">
+								<span class="placeholder-tag">SYSTEM PREVIEW / LAYOUT</span>
+							</div>
+							<div class="brand-card-body">
+								<h3 class="brand-card-title">MODULAR LAYOUTS</h3>
+								<p class="brand-card-copy">
+									Consistent framing across web, social, packaging, and campaign touchpoints.
+								</p>
+							</div>
+						</article>
+					</div>
+				</section>
+
+				<!-- Section: Guidelines -->
+				<section id="guidelines" class="brand-pillar-section">
+					<div class="brand-pillar-header">
+						<h2 class="sub-label">GUIDELINES</h2>
+						<p class="brand-pillar-lead">
+							Clear documentation and governance rules so every team ships on-brand every time.
+						</p>
+					</div>
+
+					<div class="brand-pillar-grid">
+						<article class="brand-pillar-card">
+							<div class="brand-placeholder-box" aria-hidden="true">
+								<span class="placeholder-tag">GUIDELINE PREVIEW / MARK</span>
+							</div>
+							<div class="brand-card-body">
+								<h3 class="brand-card-title">LOGO USAGE &amp; CLEARSPACE</h3>
+								<p class="brand-card-copy">
+									Minimum sizing, clearspace ratios, and approved mark lockups across backgrounds.
+								</p>
+							</div>
+						</article>
+
+						<article class="brand-pillar-card">
+							<div class="brand-placeholder-box" aria-hidden="true">
+								<span class="placeholder-tag">GUIDELINE PREVIEW / DIRECTION</span>
+							</div>
+							<div class="brand-card-body">
+								<h3 class="brand-card-title">VOICE &amp; ART DIRECTION</h3>
+								<p class="brand-card-copy">
+									Photography treatment, motion pacing, and graphic tone rules in one reference.
+								</p>
+							</div>
+						</article>
+
+						<article class="brand-pillar-card">
+							<div class="brand-placeholder-box" aria-hidden="true">
+								<span class="placeholder-tag">GUIDELINE PREVIEW / HANDOFF</span>
+							</div>
+							<div class="brand-card-body">
+								<h3 class="brand-card-title">DELIVERY PLAYBOOK</h3>
+								<p class="brand-card-copy">
+									Ready-to-use templates, export specs, and asset handoff kits for internal teams.
+								</p>
+							</div>
+						</article>
+					</div>
+				</section>
 			{:else if data.project.id === 8}
 				<!-- Dynamic Cuts - Depth Carousel for Video Editing -->
 				<div class="gallery-label-header">
@@ -375,199 +456,139 @@
 					</div>
 				</div>
 			{:else if data.project.id === 2}
-				<!-- Browser Mockup for Digital Experiences -->
+				<!-- Interactive 3D Digital Experiences Studio -->
 				<div class="gallery-label-header">
 					<h2 class="sub-label">DIGITAL | EXPERIENCES</h2>
 				</div>
-				<div class="browser-mockup-wrapper">
-					<!-- Desktop Browser Mockup -->
-					<div class="browser-element">
-						<!-- Browser Header with Tabs -->
-						<div class="browser-head">
-							<div class="browser-tabs">
-								{#each ['Concept', 'Design', 'Launch'] as tabLabel, i}
-									<button
-										class="browser-tab {activeBrowserTab === i ? 'is-active' : ''}"
-										onclick={() => (activeBrowserTab = i)}
-									>
-										<span class="tab-text">{tabLabel}</span>
-									</button>
-								{/each}
-							</div>
-							<div class="browser-controls">
-								<span class="ctrl-min"></span>
-								<span class="ctrl-max"></span>
-								<span class="ctrl-close">×</span>
-							</div>
-						</div>
-
-						<!-- Browser Toolbar -->
-						<div class="browser-toolbar">
-							<div class="nav-arrows">
-								<span>←</span>
-								<span>→</span>
-								<span class="reload">↻</span>
-							</div>
-							<div class="address-bar">
-								<div class="search-btn">
-									<svg
-										width="14"
-										height="14"
-										viewBox="0 0 24 24"
-										fill="none"
-										stroke="currentColor"
-										stroke-width="2.5"
-										stroke-linecap="round"
-										stroke-linejoin="round"
-										><circle cx="11" cy="11" r="8"></circle><line
-											x1="21"
-											y1="21"
-											x2="16.65"
-											y2="16.65"
-										></line></svg
-									>
-								</div>
-								<div class="url-input">
-									younique.design/{['concept', 'design', 'launch'][activeBrowserTab]}
-								</div>
-							</div>
-						</div>
-
-						<!-- Browser Screen / Content Area -->
-						<div
-							class="browser-screen-container"
-							bind:this={desktopContainer}
-							onscroll={handleDesktopScroll}
-							onmouseenter={() => (activeScrollTarget = 'desktop')}
-							ontouchstart={() => (activeScrollTarget = 'desktop')}
-							role="presentation"
-						>
-							{#each [1, 2, 3] as _, i}
-								<img
-									src="https://picsum.photos/1200/3000?random={i + 10}"
-									alt="Desktop layout mockup"
-									class="browser-screen-img {activeBrowserTab === i ? 'is-visible' : ''}"
-								/>
-							{/each}
-						</div>
-					</div>
-
-					<!-- Mobile Browser Mockup -->
-					<div class="mobile-browser-element">
-						<div class="mobile-browser-head">
-							<div class="mobile-address-bar">
-								younique.design/{['concept', 'design', 'launch'][activeBrowserTab]}
-							</div>
-						</div>
-						<div
-							class="mobile-screen-container"
-							bind:this={mobileContainer}
-							onscroll={handleMobileScroll}
-							onmouseenter={() => (activeScrollTarget = 'mobile')}
-							ontouchstart={() => (activeScrollTarget = 'mobile')}
-							role="presentation"
-						>
-							{#each [1, 2, 3] as _, i}
-								<img
-									src="https://picsum.photos/600/2000?random={i + 20}"
-									alt="Mobile layout mockup"
-									class="mobile-screen-img {activeBrowserTab === i ? 'is-visible' : ''}"
-								/>
-							{/each}
-						</div>
-					</div>
-				</div>
+				<DigitalStage />
 			{:else if data.project.id === 9}
 				<!-- Interactive Paper Crumple Studio for Graphics & Print -->
 				<div class="paper-studio-container">
-					<!-- Main Paper Crumple Stage -->
-					{#key selectedPrintIndex}
-						<div class="paper-stage-wrapper">
-							<PaperCrumple
-								src={data.project.gallery[selectedPrintIndex]?.url || '/assets/graphics/1.jpg'}
-								alt={data.project.gallery[selectedPrintIndex]?.title || 'Print Art'}
-								width={340}
-								height={460}
-								sceneHeight={580}
-								releaseBehavior="restore"
-								crumpleAmount={0.75}
-								crumpleDuration={0.65}
-								releaseDuration={0.55}
-								foldCount={9}
-								foldSharpness={0.7}
-								wrinkleDepth={0.7}
-								creaseStrength={0.22}
-								paperColor="#f4f0e8"
-								paperTexture={0.3}
-								draggable={true}
-								returnToOrigin={true}
-								lightIntensity={2.2}
-								shadowOpacity={0.22}
-								dragRotation={18}
-								seed={selectedPrintIndex * 13 + 7}
-								detail={56}
-								resetKey={paperResetKey}
-							/>
+					<!-- Left Column: Bigger Native-Zoomable Paper Visualizer + Smooth Zoom Controls -->
+					<div class="paper-left-col">
+						{#key selectedPrintIndex}
+							<div class="paper-stage-wrapper">
+								<PaperCrumple
+									src={data.project.gallery[selectedPrintIndex]?.url || '/assets/graphics/1.jpg'}
+									alt={data.project.gallery[selectedPrintIndex]?.title || 'Print Art'}
+									width={400}
+									height={540}
+									sceneHeight={640}
+									zoom={paperZoom}
+									releaseBehavior="restore"
+									crumpleAmount={0.75}
+									crumpleDuration={0.65}
+									releaseDuration={0.55}
+									foldCount={9}
+									foldSharpness={0.7}
+									wrinkleDepth={0.7}
+									creaseStrength={0.22}
+									paperColor="#f4f0e8"
+									paperTexture={0.3}
+									draggable={true}
+									returnToOrigin={true}
+									lightIntensity={2.2}
+									shadowOpacity={0.22}
+									dragRotation={18}
+									seed={selectedPrintIndex * 13 + 7}
+									detail={56}
+									resetKey={paperResetKey}
+								/>
 
-							<div class="stage-hint">
-								<span>✋ CLICK & DRAG TO CRUMPLE</span>
+								<div class="stage-hint">
+									<span>DRAG TO CRUMPLE</span>
+								</div>
 							</div>
-						</div>
-					{/key}
+						{/key}
 
-					<!-- Active Print Details & Gallery Selector -->
-					<div class="print-meta-bar">
-						<div class="print-info">
-							<span class="print-number">ARCHIVE 09.{String(selectedPrintIndex + 1).padStart(2, '0')}</span>
-							<h3 class="print-title">{data.project.gallery[selectedPrintIndex]?.title || 'Print Design'}</h3>
-						</div>
-						<div class="print-nav">
+						<div class="paper-zoom-bar">
+							<label class="zoom-label" for="paper-zoom-slider">ZOOM</label>
 							<button
-								class="nav-btn"
-								onclick={() => {
-									selectedPrintIndex =
-										(selectedPrintIndex - 1 + data.project.gallery.length) %
-										data.project.gallery.length;
-									paperResetKey += 1;
-								}}
-								aria-label="Previous Print"
+								type="button"
+								class="zoom-step-btn"
+								onclick={() => stepPaperZoom(-0.15)}
+								aria-label="Zoom out"
 							>
-								←
+								-
 							</button>
-							<span class="print-counter">{selectedPrintIndex + 1} / {data.project.gallery.length}</span>
+							<input
+								id="paper-zoom-slider"
+								class="zoom-slider"
+								type="range"
+								min="0.75"
+								max="1.85"
+								step="0.05"
+								bind:value={paperZoom}
+								aria-label="Zoom paper visualizer"
+							/>
 							<button
-								class="nav-btn"
+								type="button"
+								class="zoom-step-btn"
+								onclick={() => stepPaperZoom(0.15)}
+								aria-label="Zoom in"
+							>
+								+
+							</button>
+							<span class="zoom-readout">{Math.round(paperZoom * 100)}%</span>
+							<button
+								type="button"
+								class="zoom-reset-btn"
 								onclick={() => {
-									selectedPrintIndex =
-										(selectedPrintIndex + 1) % data.project.gallery.length;
+									paperZoom = 1;
 									paperResetKey += 1;
 								}}
-								aria-label="Next Print"
 							>
-								→
+								RESET
 							</button>
 						</div>
 					</div>
 
-					<!-- Thumbnails Strip -->
-					<div class="print-thumbnails-grid">
-						{#each data.project.gallery as item, idx}
-							<button
-								class="print-thumb-card {selectedPrintIndex === idx ? 'is-selected' : ''}"
-								onclick={() => {
-									selectedPrintIndex = idx;
-									paperResetKey += 1;
-								}}
-							>
-								<div class="thumb-preview">
-									<img src={item.url} alt={item.title} />
-									{#if selectedPrintIndex === idx}
-										<div class="thumb-badge">ACTIVE</div>
-									{/if}
-								</div>
-								<span class="thumb-title">{item.title}</span>
-							</button>
-						{/each}
+					<!-- Right Column: Minimal Controls + Image-Only Contact Sheet -->
+					<div class="paper-side-panel">
+						<div class="print-toolbar">
+							<span class="print-counter">
+								{String(selectedPrintIndex + 1).padStart(2, '0')} / {String(data.project.gallery.length).padStart(2, '0')}
+							</span>
+							<div class="print-nav">
+								<button
+									type="button"
+									class="square-nav-btn"
+									onclick={() =>
+										selectPrint(
+											(selectedPrintIndex - 1 + data.project.gallery.length) %
+												data.project.gallery.length
+										)}
+									aria-label="Previous Print"
+								>
+									←
+								</button>
+								<button
+									type="button"
+									class="square-nav-btn"
+									onclick={() =>
+										selectPrint((selectedPrintIndex + 1) % data.project.gallery.length)}
+									aria-label="Next Print"
+								>
+									→
+								</button>
+							</div>
+						</div>
+
+						<!-- Clean Visual Contact Sheet -->
+						<div class="print-thumbnails-grid">
+							{#each data.project.gallery as item, idx}
+								<button
+									type="button"
+									class="print-thumb-card {selectedPrintIndex === idx ? 'is-selected' : ''}"
+									onclick={() => selectPrint(idx)}
+									aria-label={item.title || `Print ${idx + 1}`}
+								>
+									<div class="thumb-preview">
+										<img src={item.url} alt={item.title} />
+									</div>
+								</button>
+							{/each}
+						</div>
 					</div>
 				</div>
 			{:else}
@@ -594,17 +615,23 @@
 		{#if (data.project.stats || []).length > 0}
 			<section class="slide slide--stats">
 				<div class="stats-grid">
-					{#each data.project.stats as stat}
+					{#each data.project.stats as stat, si}
 						<div class="stat-card">
-							<span class="small-icon">*</span>
-							<div class="val">{stat.val}</div>
+							<div class="val" aria-label={stat.val}>
+								{#each stat.val.split(' ') as word, wi}
+									<span
+										class="stat-kinetic-word stat-loop-{((si + wi) % 4) + 1}"
+										data-word={word}>{word}</span
+									>{#if wi < stat.val.split(' ').length - 1}{' '}{/if}
+								{/each}
+							</div>
 							<div class="label">{stat.label}</div>
 						</div>
 					{/each}
 				</div>
 			</section>
 		{:else}
-			<div class="spacer-bottom-filler" style="height: 10vh;"></div>
+			<div class="spacer-bottom-filler" style="height: 4rem;"></div>
 		{/if}
 	</article>
 {/if}
@@ -636,6 +663,318 @@
 
 	.slide--intro {
 		background: var(--bg-light);
+		min-height: auto;
+		padding: 8.5rem 2rem 4.5rem;
+	}
+
+	/* Neo-Brutalist Brand Identity Layout (Uses existing theme tokens only) */
+	.nb-intro-frame {
+		max-width: 1400px;
+		width: 100%;
+		margin: 0 auto;
+		border: 2px solid var(--text-dark);
+		border-radius: 0;
+		background: var(--bg-light);
+	}
+
+	.nb-top-grid {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+	}
+
+	.nb-cell-left {
+		padding: 2.75rem;
+		border-right: 2px solid var(--text-dark);
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+		gap: 1.5rem;
+		min-width: 0;
+	}
+
+	.nb-cell-left .huge-title {
+		font-size: clamp(2.6rem, 6.2vw, 5.5rem);
+		line-height: 0.95;
+		overflow-wrap: break-word;
+		display: flex;
+		flex-direction: column;
+		gap: 0.15em;
+	}
+
+	.title-line {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+	}
+
+	/* Smooth in-place typographic morph (zero layout shift, zero highlight colors) */
+	.title-frame-char {
+		position: relative;
+		display: inline-block;
+		color: transparent !important;
+		user-select: none;
+	}
+
+	.title-frame-char::before {
+		content: attr(data-char);
+		position: absolute;
+		top: 50%;
+		left: 50%;
+		transform: translate(-50%, -50%);
+		color: var(--text-dark);
+		font-family: inherit;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		white-space: nowrap;
+		pointer-events: none;
+	}
+
+	.tf-1::before {
+		animation: titleMorph1 5.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+		animation-delay: calc(var(--ti, 0) * 0.14s);
+	}
+	.tf-2::before {
+		animation: titleMorph2 6.0s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+		animation-delay: calc(var(--ti, 0) * 0.17s);
+	}
+	.tf-3::before {
+		animation: titleMorph3 5.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+		animation-delay: calc(var(--ti, 0) * 0.15s);
+	}
+	.tf-4::before {
+		animation: titleMorph4 6.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+		animation-delay: calc(var(--ti, 0) * 0.19s);
+	}
+
+	@keyframes titleMorph1 {
+		0%,
+		55%,
+		100% {
+			font-family: inherit;
+			transform: translate(-50%, -50%) scale(1);
+			opacity: 1;
+		}
+		68% {
+			font-family: 'Rubik Mono One', sans-serif;
+			transform: translate(-50%, -50%) scale(0.86);
+			opacity: 0.85;
+		}
+		80% {
+			font-family: 'Kinetic-LLPixel', monospace;
+			transform: translate(-50%, -50%) scale(0.94);
+			opacity: 1;
+		}
+	}
+
+	@keyframes titleMorph2 {
+		0%,
+		58%,
+		100% {
+			font-family: inherit;
+			transform: translate(-50%, -50%) scale(1);
+			opacity: 1;
+		}
+		70% {
+			font-family: 'Nauryz', sans-serif;
+			transform: translate(-50%, -50%) scale(0.92);
+			opacity: 0.88;
+		}
+		82% {
+			font-family: 'Kalamayka', sans-serif;
+			transform: translate(-50%, -50%) scale(0.9);
+			opacity: 1;
+		}
+	}
+
+	@keyframes titleMorph3 {
+		0%,
+		52%,
+		100% {
+			font-family: inherit;
+			transform: translate(-50%, -50%) scale(1);
+			opacity: 1;
+		}
+		65% {
+			font-family: 'Kinetic-LLPixel', monospace;
+			transform: translate(-50%, -50%) scale(0.92);
+			opacity: 0.86;
+		}
+		78% {
+			font-family: 'Rubik Mono One', sans-serif;
+			transform: translate(-50%, -50%) scale(0.86);
+			opacity: 1;
+		}
+	}
+
+	@keyframes titleMorph4 {
+		0%,
+		60%,
+		100% {
+			font-family: inherit;
+			transform: translate(-50%, -50%) scale(1);
+			opacity: 1;
+		}
+		72% {
+			font-family: 'Kalamayka', sans-serif;
+			transform: translate(-50%, -50%) scale(0.9);
+			opacity: 0.88;
+		}
+		84% {
+			font-family: 'Nauryz', sans-serif;
+			transform: translate(-50%, -50%) scale(0.94);
+			opacity: 1;
+		}
+	}
+
+	.nb-kicker {
+		display: inline-block;
+		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+		font-size: 0.78rem;
+		font-weight: 800;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		color: var(--text-dark);
+		opacity: 0.75;
+	}
+
+	.nb-cell-right {
+		padding: 2.75rem;
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+		gap: 2.25rem;
+	}
+
+	.nb-copy-block {
+		display: flex;
+		flex-direction: column;
+		gap: 1rem;
+	}
+
+	.nb-headline {
+		margin: 0;
+		font-size: clamp(1.45rem, 2.5vw, 2.05rem);
+		line-height: 1.18;
+		font-weight: 900;
+		letter-spacing: -0.025em;
+		color: var(--text-dark);
+	}
+
+	.nb-sub {
+		margin: 0;
+		font-size: 0.98rem;
+		line-height: 1.55;
+		font-weight: 500;
+		color: var(--text-dark);
+		opacity: 0.8;
+		max-width: 48ch;
+	}
+
+	.nb-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 1rem;
+	}
+
+	.nb-action-tab {
+		display: inline-flex;
+		align-items: center;
+		padding: 0.75rem 1.25rem;
+		border: 2px solid var(--text-dark);
+		border-radius: 0;
+		background: transparent;
+		color: var(--text-dark);
+		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+		font-size: 0.82rem;
+		font-weight: 800;
+		letter-spacing: 0.08em;
+		text-decoration: none;
+		transition:
+			background-color 150ms cubic-bezier(0.2, 0, 0, 1),
+			color 150ms cubic-bezier(0.2, 0, 0, 1),
+			box-shadow 150ms cubic-bezier(0.2, 0, 0, 1),
+			transform 150ms cubic-bezier(0.2, 0, 0, 1);
+	}
+
+	.nb-action-tab:hover {
+		background: var(--text-dark);
+		color: var(--bg-light);
+		box-shadow: 4px 4px 0px var(--color-1);
+		transform: translate(-2px, -2px);
+	}
+
+	.nb-action-tab:active {
+		transform: translate(0, 0);
+		box-shadow: 0 0 0 var(--color-1);
+	}
+
+	.nb-spec-strip {
+		display: grid;
+		grid-template-columns: repeat(4, 1fr);
+		border-top: 2px solid var(--text-dark);
+	}
+
+	.nb-spec-cell {
+		padding: 1.15rem 1.5rem;
+		border-right: 2px solid var(--text-dark);
+		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+		font-size: 0.8rem;
+		font-weight: 800;
+		letter-spacing: 0.08em;
+		color: var(--text-dark);
+		display: flex;
+		align-items: center;
+	}
+
+	.nb-spec-cell:last-child {
+		border-right: none;
+	}
+
+	.nb-accent-tag {
+		display: inline-block;
+		padding: 0.25rem 0.55rem;
+		background: var(--color-1);
+		color: #111111;
+		border: 1.5px solid var(--text-dark);
+		border-radius: 0;
+		font-weight: 900;
+	}
+
+	@media (max-width: 960px) {
+		.nb-top-grid {
+			grid-template-columns: 1fr;
+		}
+		.nb-cell-left {
+			border-right: none;
+			border-bottom: 2px solid var(--text-dark);
+			padding: 1.75rem;
+		}
+		.nb-cell-right {
+			padding: 1.75rem;
+		}
+		.nb-spec-strip {
+			grid-template-columns: repeat(2, 1fr);
+		}
+		.nb-spec-cell:nth-child(2n) {
+			border-right: none;
+		}
+		.nb-spec-cell:nth-child(-n + 2) {
+			border-bottom: 2px solid var(--text-dark);
+		}
+	}
+
+	@media (max-width: 560px) {
+		.nb-spec-strip {
+			grid-template-columns: 1fr;
+		}
+		.nb-spec-cell {
+			border-right: none;
+			border-bottom: 2px solid var(--text-dark);
+		}
+		.nb-spec-cell:last-child {
+			border-bottom: none;
+		}
 	}
 
 	.grid {
@@ -777,10 +1116,15 @@
 	.slide--gallery {
 		background: #1c1c1c;
 		color: #fffaf4;
-		min-height: 100vh;
-		padding-top: 6rem;
-		padding-bottom: 6rem;
+		min-height: auto;
+		padding-top: 4.5rem;
+		padding-bottom: 5rem;
 		overflow-x: clip;
+		transition: background-color 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+	}
+
+	.slide--gallery.is-branding {
+		padding-top: 0;
 	}
 
 	.gallery-header {
@@ -952,146 +1296,243 @@
 		display: none;
 	} /* Focus on the 4 key slots per set */
 
-	/* 9. Graphics & Print — Interactive Paper Crumple Studio */
+	/* 9. Graphics & Print — Interactive Paper Crumple Studio (Side-by-side) */
 	.paper-studio-container {
-		max-width: 1200px;
-		margin: 2rem auto 0;
+		max-width: 1400px;
+		margin: 0 auto;
 		width: 100%;
+		display: grid;
+		grid-template-columns: minmax(0, 1.32fr) minmax(0, 0.68fr);
+		gap: 2.25rem;
+		align-items: start;
+	}
+
+	.paper-side-panel {
 		display: flex;
 		flex-direction: column;
-		gap: 2rem;
+		gap: 1.5rem;
+		min-width: 0;
+	}
+
+	@media (max-width: 960px) {
+		.paper-studio-container {
+			grid-template-columns: 1fr;
+		}
+	}
+
+	.paper-left-col {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
 	}
 
 	.paper-stage-wrapper {
 		position: relative;
 		width: 100%;
-		border-radius: 20px;
-		border: 3px solid var(--color-3);
-		background: radial-gradient(circle at 50% 40%, rgba(255, 255, 255, 0.95) 0%, rgba(235, 230, 220, 0.7) 100%);
-		box-shadow: 12px 12px 0 var(--color-3);
+		border-radius: 0;
+		border: 2px solid rgba(255, 250, 244, 0.22);
+		background: #141414;
+		box-shadow: none;
 		overflow: hidden;
-		transition: border-color 0.3s ease, box-shadow 0.3s ease;
 	}
 
-	:global(.dark) .paper-stage-wrapper {
-		border-color: #f4f4f4;
-		background: radial-gradient(circle at 50% 40%, #2f2f2f 0%, #1a1a1a 100%);
-		box-shadow: 12px 12px 0 #000;
+	.zoom-step-btn {
+		width: 28px;
+		height: 28px;
+		border: 1.5px solid rgba(255, 250, 244, 0.28);
+		border-radius: 0;
+		background: transparent;
+		color: #fffaf4;
+		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+		font-size: 0.95rem;
+		font-weight: 800;
+		display: grid;
+		place-items: center;
+		cursor: pointer;
+		transition:
+			background-color 150ms ease,
+			color 150ms ease,
+			border-color 150ms ease;
+	}
+
+	.zoom-step-btn:hover {
+		background: var(--color-1, #fdd803);
+		color: #111;
+		border-color: var(--color-1, #fdd803);
 	}
 
 	.stage-hint {
 		position: absolute;
-		bottom: 1.25rem;
-		right: 1.25rem;
+		bottom: 1rem;
+		right: 1rem;
 		z-index: 10;
-		padding: 0.35rem 0.85rem;
-		background: rgba(28, 28, 28, 0.8);
-		color: var(--color-1, #fdd803);
-		border-radius: 999px;
-		font-family: 'Space Mono', monospace;
-		font-size: 0.65rem;
+		padding: 0.3rem 0.65rem;
+		background: rgba(20, 20, 20, 0.85);
+		color: rgba(255, 250, 244, 0.7);
+		border: 1px solid rgba(255, 250, 244, 0.2);
+		border-radius: 0;
+		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+		font-size: 0.66rem;
 		font-weight: 700;
-		letter-spacing: 0.08em;
+		letter-spacing: 0.1em;
 		pointer-events: none;
-		backdrop-filter: blur(6px);
 	}
 
-	.print-meta-bar {
+	.paper-zoom-bar {
+		display: flex;
+		align-items: center;
+		gap: 1rem;
+		padding: 0.8rem 1rem;
+		border: 2px solid rgba(255, 250, 244, 0.22);
+		border-top: none;
+		background: #161616;
+	}
+
+	.zoom-label,
+	.zoom-readout {
+		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+		font-size: 0.74rem;
+		font-weight: 800;
+		letter-spacing: 0.1em;
+		color: #fffaf4;
+		opacity: 0.8;
+		min-width: 3.2ch;
+	}
+
+	.zoom-slider {
+		flex: 1;
+		appearance: none;
+		height: 3px;
+		background: rgba(255, 250, 244, 0.22);
+		outline: none;
+		cursor: pointer;
+	}
+
+	.zoom-slider::-webkit-slider-thumb {
+		appearance: none;
+		width: 14px;
+		height: 14px;
+		background: var(--color-1, #fdd803);
+		border: 1.5px solid #111;
+		border-radius: 0;
+		cursor: pointer;
+	}
+
+	.zoom-slider::-moz-range-thumb {
+		width: 14px;
+		height: 14px;
+		background: var(--color-1, #fdd803);
+		border: 1.5px solid #111;
+		border-radius: 0;
+		cursor: pointer;
+	}
+
+	.zoom-reset-btn {
+		padding: 0.35rem 0.7rem;
+		border: 1.5px solid rgba(255, 250, 244, 0.3);
+		border-radius: 0;
+		background: transparent;
+		color: #fffaf4;
+		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+		font-size: 0.7rem;
+		font-weight: 800;
+		letter-spacing: 0.08em;
+		cursor: pointer;
+		transition:
+			background-color 150ms ease,
+			color 150ms ease,
+			border-color 150ms ease;
+	}
+
+	.zoom-reset-btn:hover {
+		background: var(--color-1, #fdd803);
+		color: #111;
+		border-color: var(--color-1, #fdd803);
+	}
+
+	.print-toolbar {
 		display: flex;
 		justify-content: space-between;
 		align-items: center;
-		flex-wrap: wrap;
-		gap: 1.5rem;
-		padding: 0.5rem 0.5rem;
-	}
-
-	.print-number {
-		font-family: 'Space Mono', monospace;
-		font-size: 0.8rem;
-		font-weight: 700;
-		color: var(--color-1, #fd5a04);
-		letter-spacing: 0.1em;
-		display: block;
-		margin-bottom: 0.25rem;
-	}
-
-	.print-title {
-		font-size: clamp(1.4rem, 3vw, 2.2rem);
-		font-weight: 900;
-		text-transform: uppercase;
-		margin: 0;
-		letter-spacing: -0.02em;
+		padding-bottom: 0.85rem;
+		border-bottom: 2px solid rgba(255, 250, 244, 0.18);
 	}
 
 	.print-nav {
 		display: flex;
 		align-items: center;
-		gap: 1rem;
+		gap: 0.5rem;
+	}
+
+	.square-nav-btn {
+		width: 36px;
+		height: 36px;
+		border: 1.5px solid rgba(255, 250, 244, 0.28);
+		border-radius: 0;
+		background: transparent;
+		color: #fffaf4;
+		font-size: 1rem;
+		font-weight: 700;
+		display: grid;
+		place-items: center;
+		cursor: pointer;
+		transition:
+			background-color 150ms ease,
+			color 150ms ease,
+			border-color 150ms ease;
+	}
+
+	.square-nav-btn:hover {
+		background: var(--color-1, #fdd803);
+		color: #111;
+		border-color: var(--color-1, #fdd803);
 	}
 
 	.print-counter {
-		font-family: 'Space Mono', monospace;
-		font-size: 0.9rem;
-		font-weight: 700;
+		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+		font-size: 0.85rem;
+		font-weight: 800;
+		letter-spacing: 0.1em;
+		color: rgba(255, 250, 244, 0.75);
 	}
 
 	.print-thumbnails-grid {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
-		gap: 1rem;
+		grid-template-columns: repeat(4, 1fr);
+		gap: 0.75rem;
 		width: 100%;
 	}
 
 	.print-thumb-card {
 		background: transparent;
-		border: 2px solid rgba(28, 28, 28, 0.15);
-		border-radius: 12px;
-		padding: 0.5rem;
+		border: 2px solid rgba(255, 250, 244, 0.14);
+		border-radius: 0;
+		padding: 0;
 		cursor: pointer;
-		display: flex;
-		flex-direction: column;
-		gap: 0.5rem;
-		text-align: left;
-		transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-		color: inherit;
-	}
-
-	:global(.dark) .print-thumb-card {
-		border-color: rgba(255, 255, 255, 0.15);
+		opacity: 0.58;
+		overflow: hidden;
+		transition:
+			opacity 150ms ease,
+			border-color 150ms ease,
+			transform 150ms ease;
 	}
 
 	.print-thumb-card:hover {
-		transform: translateY(-4px);
-		border-color: var(--color-3);
-		box-shadow: 4px 4px 0 var(--color-3);
-	}
-
-	:global(.dark) .print-thumb-card:hover {
-		border-color: #f4f4f4;
-		box-shadow: 4px 4px 0 #000;
+		opacity: 0.95;
+		border-color: rgba(255, 250, 244, 0.5);
 	}
 
 	.print-thumb-card.is-selected {
+		opacity: 1;
 		border-color: var(--color-1, #fdd803);
-		background: rgba(253, 216, 3, 0.08);
-		box-shadow: 4px 4px 0 var(--color-3);
-		transform: translateY(-2px);
-	}
-
-	:global(.dark) .print-thumb-card.is-selected {
-		border-color: var(--color-1, #fdd803);
-		background: rgba(253, 216, 3, 0.12);
-		box-shadow: 4px 4px 0 #000;
 	}
 
 	.thumb-preview {
 		position: relative;
 		width: 100%;
 		aspect-ratio: 3 / 4;
-		border-radius: 8px;
 		overflow: hidden;
-		border: 1px solid rgba(0, 0, 0, 0.1);
-		background: #f4f0e8;
+		background: #141414;
 	}
 
 	.thumb-preview img {
@@ -1099,29 +1540,6 @@
 		height: 100%;
 		object-fit: cover;
 		display: block;
-	}
-
-	.thumb-badge {
-		position: absolute;
-		bottom: 4px;
-		right: 4px;
-		background: var(--color-1, #fdd803);
-		color: #1c1c1c;
-		font-family: 'Space Mono', monospace;
-		font-size: 0.6rem;
-		font-weight: 900;
-		padding: 2px 6px;
-		border-radius: 4px;
-		border: 1px solid #1c1c1c;
-	}
-
-	.thumb-title {
-		font-size: 0.72rem;
-		font-weight: 800;
-		text-transform: uppercase;
-		white-space: nowrap;
-		overflow: hidden;
-		text-overflow: ellipsis;
 	}
 
 	@media (max-width: 640px) {
@@ -1185,280 +1603,14 @@
 		padding: 0 2rem;
 	}
 
-	.browser-mockup-wrapper {
-		padding: 6rem 2rem 10rem;
-		display: flex;
-		justify-content: center;
-		align-items: flex-end; /* Bottom-align side-by-side elements */
-		gap: 3rem;
-		width: 100%;
-		position: relative;
-	}
-
-	.browser-element {
-		flex: 1; /* Takes available space */
-		width: 100%;
-		min-width: 0;
-		max-width: 1100px;
-		background: var(--color-5);
-		border: 4px solid var(--color-3);
-		border-radius: 12px;
-		overflow: hidden;
-		position: relative;
-		/* Brutalist shadow */
-		box-shadow: 20px 20px 0px var(--color-3);
-		z-index: 2;
-		display: flex;
-		flex-direction: column;
-	}
-
-	.browser-head {
-		background: var(--color-5); /* Neutral minimal background */
-		border-bottom: 4px solid var(--color-3);
-		display: flex;
-		justify-content: space-between;
-		align-items: flex-end;
-		padding: 1rem 1rem 0 1.5rem;
-	}
-
-	.browser-tabs {
-		display: flex;
-		gap: 0.5rem;
-	}
-
-	.browser-tab {
-		background: var(--color-5);
-		border: 4px solid var(--color-3);
-		border-bottom: none;
-		padding: 0.7rem 2.5rem;
-		border-radius: 12px 12px 0 0;
-		font-weight: normal;
-		font-family: 'Kinetic-LLPixel', sans-serif;
-		font-size: 1.25rem;
-		color: var(--color-3);
-		cursor: pointer;
-		position: relative;
-		margin-bottom: -4px;
-		z-index: 1;
-		transform: perspective(100px) rotateX(10deg);
-		transform-origin: bottom;
-		transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-	}
-
-	.browser-tab .tab-text {
-		display: inline-block;
-		transform: perspective(100px) rotateX(-10deg);
-		letter-spacing: 0.05em;
-	}
-
-	.browser-tab:hover {
-		background: color-mix(in srgb, var(--color-1) 50%, var(--color-5));
-	}
-
-	.browser-tab.is-active {
-		background: var(--color-5); 
-		z-index: 5;
-		padding-bottom: 0.9rem;
-		border-bottom: 4px solid var(--color-5); /* Blends with header but stands out by structure */
-	}
-
-	.browser-controls {
-		display: flex;
-		gap: 1rem;
-		align-items: center;
-		padding-bottom: 0.8rem;
-	}
-
-	.ctrl-min {
-		width: 16px;
-		height: 3px;
-		background: var(--color-3);
-		border-radius: 2px;
-	}
-	.ctrl-max {
-		width: 14px;
-		height: 14px;
-		border: 3px solid var(--color-3);
-		border-radius: 2px;
-	}
-	.ctrl-close {
-		font-size: 2rem;
-		line-height: 0.5;
-		font-weight: 900;
-		color: var(--color-3);
-		margin-top: -2px;
-	}
-
-	.browser-toolbar {
-		background: var(--color-5); /* Neutral minimal toolbar */
-		border-bottom: 4px solid var(--color-3);
-		padding: 0.8rem 1.5rem;
-		display: flex;
-		gap: 1.5rem;
-		align-items: center;
-	}
-
-	.nav-arrows {
-		display: flex;
-		gap: 1.2rem;
-		font-size: 1.5rem;
-		font-weight: 900;
-		color: var(--color-3);
-	}
-
-	.nav-arrows .reload {
-		translate: 0 1px;
-	}
-
-	.address-bar {
-		flex: 1;
-		height: 40px;
-		display: flex;
-		border: 3px solid var(--color-3);
-		border-radius: 6px;
-		background: var(--color-5);
-		overflow: hidden;
-	}
-
-	.search-btn {
-		width: 50px;
-		background: var(--color-5); /* Neutral search button */
-		border-right: 3px solid var(--color-3);
-		display: flex;
-		justify-content: center;
-		align-items: center;
-		color: var(--color-3);
-	}
-
-	.url-input {
-		padding: 0 1rem;
-		display: flex;
-		align-items: center;
-		font-weight: normal;
-		color: var(--color-3);
-		font-family: 'Kinetic-LLPixel', monospace;
-		font-size: 1.15rem;
-		letter-spacing: 0.05em;
-	}
-
-	.browser-screen-container {
-		width: 100%;
-		height: 650px;
-		background: #fff;
-		position: relative;
-		overflow-y: auto; /* Enable native scrolling */
-		overflow-x: hidden;
-		display: block; /* Allows natural flow height from active image */
-	}
-
-	/* Native Neo-Brutalist Scrollbar Integration */
-	.browser-screen-container::-webkit-scrollbar,
-	.mobile-screen-container::-webkit-scrollbar {
-		width: 25px; /* Matches the tracker style */
-	}
-
-	/* Mobile thinner scrollbar */
-	.mobile-screen-container::-webkit-scrollbar {
-		width: 18px;
-	}
-
-	.browser-screen-container::-webkit-scrollbar-track,
-	.mobile-screen-container::-webkit-scrollbar-track {
-		background: var(--color-5);
-		border-left: 4px solid var(--color-3);
-	}
-
-	.browser-screen-container::-webkit-scrollbar-thumb,
-	.mobile-screen-container::-webkit-scrollbar-thumb {
-		background: var(--color-3); /* Dark minimal scrollbar */
-		border: 4px solid var(--color-3);
-		border-radius: 12px;
-	}
-
-	.browser-screen-img,
-	.mobile-screen-img {
-		position: absolute; /* Default hidden ones stack absolutely */
-		top: 0;
-		left: 0;
-		width: 100%;
-		height: auto;
-		display: block;
-		opacity: 0;
-		visibility: hidden;
-		transform: translateY(20px) scale(0.98);
-		transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-		z-index: 1;
-	}
-
-	.browser-screen-img.is-visible,
-	.mobile-screen-img.is-visible {
-		opacity: 1;
-		visibility: visible;
-		transform: translateY(0) scale(1);
-		position: relative; /* Active image drives container height natively */
-		z-index: 5;
-	}
-
-	/* --- MOBILE BROWSER MOCKUP --- */
-	.mobile-browser-element {
-		width: 280px;
-		height: 550px;
-		flex-shrink: 0; /* Prevents squishing */
-		background: var(--color-5);
-		border: 4px solid var(--color-3);
-		border-radius: 30px;
-		overflow: hidden;
-		box-shadow: 16px 16px 0px var(--color-3);
-		z-index: 10;
-		display: flex;
-		flex-direction: column;
-	}
-
-	.mobile-browser-head {
-		background: var(--color-5); /* Neutral minimal mobile header */
-		border-bottom: 4px solid var(--color-3);
-		padding: 1.2rem 1rem 0.8rem;
-		display: flex;
-		justify-content: center;
-		align-items: center;
-	}
-
-	.mobile-address-bar {
-		width: 100%;
-		background: var(--color-5);
-		border: 3px solid var(--color-3);
-		border-radius: 12px;
-		padding: 0.4rem 0.8rem;
-		font-family: 'Kinetic-LLPixel', monospace;
-		font-size: 0.9rem;
-		color: var(--color-3);
-		text-align: center;
-		white-space: nowrap;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		letter-spacing: 0.05em;
-	}
-
-	.mobile-screen-container {
-		flex: 1;
-		position: relative;
-		background: #fff;
-		overflow-y: auto; /* Enable native scrolling */
-		overflow-x: hidden;
-	}
-
-	.placeholder-bg {
-		width: 100%;
-		height: 100%;
-		background: linear-gradient(135deg, #e0e0e0 0%, #d0d0d0 100%);
-	}
-
 	/* Branding 3D Section */
 	.logofolio-3d-wrap {
 		width: 100vw;
 		margin-left: calc(-50vw + 50%);
 		position: relative;
 		background: #1c1c1c;
+		transition: background-color 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+		padding-top: 3.5rem;
 		padding-bottom: 4rem;
 	}
 
@@ -1469,9 +1621,144 @@
 		overflow: hidden;
 	}
 
+	@media (max-width: 768px) {
+		.logofolio-3d-wrap {
+			padding-top: 1.25rem;
+			padding-bottom: 1.25rem;
+		}
+
+		.logofolio-3d-wrap .gallery-label-header {
+			margin-bottom: 0.75rem;
+			padding-bottom: 0.75rem;
+		}
+
+		.infinite-menu-embed {
+			height: clamp(340px, 48vh, 420px);
+		}
+	}
+
+	/* Brand Identity: Visual Systems & Guidelines Sections */
+	.brand-pillar-section {
+		max-width: 1400px;
+		width: 100%;
+		margin: 7rem auto 0;
+		padding: 0 2rem;
+	}
+
+	.brand-pillar-header {
+		display: flex;
+		justify-content: space-between;
+		align-items: flex-end;
+		flex-wrap: wrap;
+		gap: 1.5rem;
+		padding-bottom: 1.5rem;
+		border-bottom: 2px solid rgba(255, 250, 244, 0.22);
+		margin-bottom: 2rem;
+	}
+
+	.brand-pillar-lead {
+		margin: 0;
+		max-width: 48ch;
+		font-size: 0.95rem;
+		line-height: 1.55;
+		font-weight: 500;
+		color: #fffaf4;
+		opacity: 0.78;
+	}
+
+	.brand-pillar-grid {
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		border: 2px solid rgba(255, 250, 244, 0.25);
+		border-radius: 0;
+	}
+
+	.brand-pillar-card {
+		display: flex;
+		flex-direction: column;
+		border-right: 2px solid rgba(255, 250, 244, 0.25);
+		border-radius: 0;
+		background: transparent;
+		transition: background-color 150ms cubic-bezier(0.2, 0, 0, 1);
+	}
+
+	.brand-pillar-card:last-child {
+		border-right: none;
+	}
+
+	.brand-pillar-card:hover {
+		background: rgba(255, 250, 244, 0.04);
+	}
+
+	.brand-placeholder-box {
+		aspect-ratio: 16 / 10;
+		border-bottom: 2px solid rgba(255, 250, 244, 0.25);
+		background: repeating-linear-gradient(
+			-45deg,
+			rgba(255, 250, 244, 0.03),
+			rgba(255, 250, 244, 0.03) 10px,
+			transparent 10px,
+			transparent 20px
+		);
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		padding: 1.5rem;
+	}
+
+	.placeholder-tag {
+		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+		font-size: 0.72rem;
+		font-weight: 800;
+		letter-spacing: 0.12em;
+		padding: 0.45rem 0.75rem;
+		border: 1.5px solid rgba(255, 250, 244, 0.35);
+		color: var(--color-1, #ffd600);
+		background: #1c1c1c;
+	}
+
+	.brand-card-body {
+		padding: 1.5rem;
+		display: flex;
+		flex-direction: column;
+		gap: 0.6rem;
+	}
+
+	.brand-card-title {
+		margin: 0;
+		font-size: 0.95rem;
+		font-weight: 900;
+		letter-spacing: 0.06em;
+		color: #fffaf4;
+	}
+
+	.brand-card-copy {
+		margin: 0;
+		font-size: 0.88rem;
+		line-height: 1.55;
+		font-weight: 500;
+		color: #fffaf4;
+		opacity: 0.72;
+	}
+
+	@media (max-width: 960px) {
+		.brand-pillar-grid {
+			grid-template-columns: 1fr;
+		}
+		.brand-pillar-card {
+			border-right: none;
+			border-bottom: 2px solid rgba(255, 250, 244, 0.25);
+		}
+		.brand-pillar-card:last-child {
+			border-bottom: none;
+		}
+	}
+
 	/* Stats Section */
 	.slide--stats {
 		background: var(--bg-light);
+		min-height: auto;
+		padding: 1.5rem 2rem;
 		transition: background-color 0.3s ease;
 	}
 
@@ -1483,11 +1770,11 @@
 		display: flex;
 		justify-content: center;
 		align-items: center;
-		gap: 6rem;
+		gap: 4.5rem;
 		max-width: 1400px;
 		margin: 0 auto;
 		width: 100%;
-		padding: 4rem 2rem;
+		padding: 0;
 	}
 
 	.stat-card {
@@ -1508,12 +1795,12 @@
 	}
 
 	.small-icon {
-		display: none; /* Removed for hyper-minimalism */
+		display: none;
 	}
 
 	.val {
 		font-family: 'Space Mono', monospace;
-		font-size: 2.2rem;
+		font-size: clamp(2.1rem, 3.6vw, 3rem);
 		font-weight: 700;
 		margin-top: 0;
 		color: var(--color-3, #1c1c1c);
@@ -1523,6 +1810,127 @@
 
 	:global(.dark) .val {
 		color: var(--color-1, #fdd803) !important;
+	}
+
+	.stat-kinetic-word {
+		position: relative;
+		display: inline-block;
+		color: transparent !important;
+		user-select: none;
+		white-space: pre;
+	}
+
+	.stat-kinetic-word::before {
+		content: attr(data-word);
+		position: absolute;
+		top: 50%;
+		left: 50%;
+		transform: translate(-50%, -50%);
+		color: var(--color-3, #1c1c1c);
+		font-family: inherit;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		white-space: nowrap;
+		transition: font-family 0.1s ease;
+		pointer-events: none;
+	}
+
+	:global(.dark) .stat-kinetic-word::before {
+		color: var(--color-1, #fdd803);
+	}
+
+	@keyframes statWordKinetic1 {
+		0%,
+		70% {
+			font-family: inherit;
+			transform: translate(-50%, -50%) rotate(0deg) scale(1);
+		}
+		72% {
+			font-family: 'Kinetic-LLPixel';
+			transform: translate(-50%, -50%) rotate(1deg) scale(0.92);
+		}
+		75% {
+			font-family: 'Rubik Mono One';
+			transform: translate(-50%, -50%) rotate(-1.5deg) scale(0.88);
+		}
+		100% {
+			font-family: inherit;
+			transform: translate(-50%, -50%) rotate(0deg) scale(1);
+		}
+	}
+
+	@keyframes statWordKinetic2 {
+		0%,
+		73% {
+			font-family: inherit;
+			transform: translate(-50%, -50%) rotate(0deg) scale(1);
+		}
+		76% {
+			font-family: 'Nauryz';
+			transform: translate(-50%, -50%) rotate(1.2deg) scale(0.95);
+		}
+		80% {
+			font-family: 'Kalamayka';
+			transform: translate(-50%, -50%) rotate(-1deg) scale(0.92);
+		}
+		100% {
+			font-family: inherit;
+			transform: translate(-50%, -50%) rotate(0deg) scale(1);
+		}
+	}
+
+	@keyframes statWordKinetic3 {
+		0%,
+		65% {
+			font-family: inherit;
+			transform: translate(-50%, -50%) rotate(0deg) scale(1);
+		}
+		70% {
+			font-family: 'Rubik Mono One';
+			transform: translate(-50%, -50%) rotate(1.5deg) scale(0.88);
+		}
+		74% {
+			font-family: 'Kinetic-LLPixel';
+			transform: translate(-50%, -50%) rotate(-2deg) scale(0.92);
+		}
+		100% {
+			font-family: inherit;
+			transform: translate(-50%, -50%) rotate(0deg) scale(1);
+		}
+	}
+
+	@keyframes statWordKinetic4 {
+		0%,
+		78% {
+			font-family: inherit;
+			transform: translate(-50%, -50%) rotate(0deg) scale(1);
+		}
+		82% {
+			font-family: 'Kalamayka';
+			transform: translate(-50%, -50%) rotate(1.5deg) scale(0.92);
+		}
+		86% {
+			font-family: 'Nauryz';
+			transform: translate(-50%, -50%) rotate(-1deg) scale(0.95);
+		}
+		100% {
+			font-family: inherit;
+			transform: translate(-50%, -50%) rotate(0deg) scale(1);
+		}
+	}
+
+	.stat-loop-1::before {
+		animation: statWordKinetic1 9.5s infinite 0.2s;
+	}
+	.stat-loop-2::before {
+		animation: statWordKinetic2 12s infinite 3s;
+	}
+	.stat-loop-3::before {
+		animation: statWordKinetic3 14.5s infinite 1.5s;
+	}
+	.stat-loop-4::before {
+		animation: statWordKinetic4 17s infinite 0.9s;
 	}
 
 	.label {
@@ -1978,47 +2386,6 @@
 		}
 		.label {
 			font-size: 0.6rem;
-		}
-
-		/* Browser Mobile Scaling */
-		.browser-mockup-wrapper {
-			padding: 4rem 1rem 8rem;
-			flex-direction: column;
-			align-items: center;
-			gap: 2rem;
-		}
-		.browser-head {
-			padding: 0.5rem 0.5rem 0 0.5rem;
-		}
-		.browser-tab {
-			padding: 0.4rem 1.2rem;
-			font-size: 0.8rem;
-			margin-bottom: -4px;
-		}
-		.browser-controls {
-			display: none;
-		}
-		.browser-toolbar {
-			padding: 0.5rem 1rem;
-			gap: 0.8rem;
-		}
-		.nav-arrows {
-			font-size: 1.2rem;
-			gap: 0.6rem;
-		}
-		.url-input {
-			font-size: 0.8rem;
-		}
-		.browser-screen-container {
-			height: 400px;
-		}
-		.mobile-browser-element {
-			width: 100%;
-			max-width: 320px;
-			height: 500px;
-		}
-		.mobile-screen-container {
-			height: auto;
 		}
 	}
 </style>

@@ -990,7 +990,7 @@
 				</label>
 				<label class="field">
 					<span class="label">Version / Stage</span>
-					<input bind:value={deckVersion} placeholder="v1.0 — Draft Review" />
+					<input bind:value={deckVersion} placeholder="v1.0: Draft Review" />
 				</label>
 				<label class="field">
 					<span class="label">Access Passcode {editingDeckSlug ? '(leave blank to keep)' : ''}</span>

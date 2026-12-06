@@ -2,6 +2,22 @@
   "placeholderImg": "/assets/reviews/default-placeholder.svg",
   "reviews": [
     {
+      "id": "rev_1796566092769",
+      "author": "Vatsal PATEL",
+      "role": "Client Partner",
+      "text": "",
+      "stars": 5,
+      "img": "",
+      "shape": "circle",
+      "color": "#FFE499",
+      "live": false,
+      "source": "deck",
+      "kind": "rating",
+      "deckSlug": "india-supply-chain-summit",
+      "deckTitle": "Linkedin Posts",
+      "createdAt": "2026-12-06T14:08:12.769Z"
+    },
+    {
       "id": "rev_1795791119921",
       "author": "Vatsal PATEL",
       "role": "Client Partner",
@@ -35,7 +51,7 @@
     },
     {
       "id": "seed-1",
-      "text": "They took our complex fintech platform and gave it a soul. The visual systems they developed aren't just pretty—they're strategic assets that have fundamentally changed how our customers in Bangalore interact with us.",
+      "text": "They took our complex fintech platform and gave it a soul. The visual systems they developed aren't just pretty, they're strategic assets that have fundamentally changed how our customers in Bangalore interact with us.",
       "author": "Ajay Verma",
       "role": "CTO | Bangalore, India",
       "stars": 5,
@@ -113,7 +129,7 @@
     },
     {
       "id": "seed-7",
-      "text": "In a city like Dubai, you have to be loud to be heard. They gave us exactly the edge we needed for our flagship launch—sophisticated, fast, and visually stunning.",
+      "text": "In a city like Dubai, you have to be loud to be heard. They gave us exactly the edge we needed for our flagship launch, sophisticated, fast, and visually stunning.",
       "author": "Omar Al-Sayed",
       "role": "Managing Director | Dubai, UAE",
       "stars": 5,

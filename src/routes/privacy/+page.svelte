@@ -1,5 +1,5 @@
 <svelte:head>
-	<title>Privacy Policy — YOUNIQUE STUDIO</title>
+	<title>Privacy Policy | YOUNIQUE STUDIO</title>
 </svelte:head>
 
 <section class="legal-wrap page-transition">
