@@ -7,8 +7,9 @@
 	import CardSwap from '$lib/components/CardSwap.svelte';
 	import InfiniteMenu from '$lib/components/InfiniteMenu.svelte';
 	import PaperCrumple from '$lib/components/PaperCrumple.svelte';
-	import DepthCarousel from '$lib/components/DepthCarousel.svelte';
+	import VideoReelStudio from '$lib/components/VideoReelStudio.svelte';
 	import DigitalStage from '$lib/components/DigitalStage.svelte';
+	import ServiceCaseStudyHUD from '$lib/components/ServiceCaseStudyHUD.svelte';
 	import logoData from '$lib/data/logofolio.json';
 	import { getServiceTheme } from '$lib/data/serviceThemes.js';
 
@@ -31,67 +32,6 @@
 	function stepPaperZoom(delta) {
 		paperZoom = Math.max(0.75, Math.min(1.85, +(paperZoom + delta).toFixed(2)));
 	}
-
-	// Video Showcase (Video Editing - Project 8)
-	let selectedVideoIndex = $state(0);
-	let thumbnailTrackRef = $state(null);
-	let isThumbDragging = $state(false);
-	let thumbStartX = 0;
-	let thumbScrollLeft = 0;
-	let thumbHasMoved = false;
-
-	function onThumbPointerDown(e) {
-		if (!thumbnailTrackRef) return;
-		isThumbDragging = true;
-		thumbHasMoved = false;
-		thumbStartX = e.pageX - thumbnailTrackRef.offsetLeft;
-		thumbScrollLeft = thumbnailTrackRef.scrollLeft;
-	}
-
-	function onThumbPointerMove(e) {
-		if (!isThumbDragging || !thumbnailTrackRef) return;
-		const x = e.pageX - thumbnailTrackRef.offsetLeft;
-		const walk = x - thumbStartX;
-		if (Math.abs(walk) > 5) {
-			thumbHasMoved = true;
-		}
-		thumbnailTrackRef.scrollLeft = thumbScrollLeft - walk;
-	}
-
-	function onThumbPointerUp() {
-		isThumbDragging = false;
-	}
-
-	function selectThumbnail(index) {
-		if (thumbHasMoved) return; // Prevent selection if user was dragging
-		selectedVideoIndex = index;
-		centerActiveThumbnail(index);
-	}
-
-	function centerActiveThumbnail(index) {
-		if (!thumbnailTrackRef) return;
-		const cards = thumbnailTrackRef.querySelectorAll('.thumbnail-card');
-		const card = cards[index];
-		if (!card) return;
-		const targetLeft =
-			card.offsetLeft - thumbnailTrackRef.clientWidth / 2 + card.offsetWidth / 2;
-		thumbnailTrackRef.scrollTo({
-			left: Math.max(0, targetLeft),
-			behavior: 'smooth'
-		});
-	}
-
-	function scrollThumbnails(direction) {
-		if (!thumbnailTrackRef) return;
-		thumbnailTrackRef.scrollBy({ left: 380 * direction, behavior: 'smooth' });
-	}
-
-	$effect(() => {
-		const idx = selectedVideoIndex;
-		if (!isThumbDragging) {
-			centerActiveThumbnail(idx);
-		}
-	});
 
 	onMount(() => {
 		showPage = true;
@@ -138,12 +78,6 @@
 		<a href="/">Back to home</a>
 	</div>
 {:else if showPage}
-	<a href="/#work" class="minimal-back-btn" aria-label="Back to Portfolio" in:fade={{ duration: 800, delay: 100 }} out:fade>
-		<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-			<line x1="19" y1="12" x2="5" y2="12"></line>
-			<polyline points="12 19 5 12 12 5"></polyline>
-		</svg>
-	</a>
 	<article
 		class="deck-page"
 		style="--service-folder: {serviceTheme.folder}; --service-accent: {serviceTheme.accent}; --service-on-accent: {serviceTheme.onAccent}; --service-ink-light: {serviceTheme.accentInkLight}; --service-ink-dark: {serviceTheme.accentInkDark}; --service-tint-light: {serviceTheme.tintLight}; --service-tint-dark: {serviceTheme.tintDark}; --service-border-light: {serviceTheme.borderLight}; --service-border-dark: {serviceTheme.borderDark};"
@@ -152,6 +86,30 @@
 	>
 		<!-- Section 1: Minimal Intro (Unified Neo-Brutalist Frame across all work pages) -->
 		<section class="slide slide--intro">
+			<div class="back-row" in:fade={{ duration: 500, delay: 80 }} out:fade>
+				<a href="/#work" class="keycap-back-btn" aria-label="Return to Portfolio">
+					<span class="keycap-top">
+						<span class="keycap-label">RETURN</span>
+						<svg
+							class="keycap-arrow-svg"
+							width="18"
+							height="14"
+							viewBox="0 0 20 14"
+							fill="none"
+							xmlns="http://www.w3.org/2000/svg"
+							aria-hidden="true"
+						>
+							<path
+								d="M17 1V8H4M4 8L8.5 3.5M4 8L8.5 12.5"
+								stroke="currentColor"
+								stroke-width="2.2"
+								stroke-linecap="square"
+								stroke-linejoin="miter"
+							/>
+						</svg>
+					</span>
+				</a>
+			</div>
 			<div class="nb-intro-frame">
 				<div class="nb-top-grid">
 					<div class="nb-cell-left">
@@ -352,116 +310,8 @@
 					</div>
 				</section>
 			{:else if data.project.id === 8}
-				<!-- Dynamic Cuts - Depth Carousel for Video Editing -->
-				<div class="gallery-label-header">
-					<h2 class="sub-label">DYNAMIC EDITS | CUTS</h2>
-				</div>
-				<div class="depth-carousel-wrapper">
-					<DepthCarousel
-						items={(data.project.gallery || []).map((it, idx) => ({
-							image: it.url,
-							video: it.video || `/videos/cut-${idx + 1}.mp4`,
-							title: it.title || `Video Reel #${idx + 1}`,
-							alt: it.title || 'Dynamic Video Cut'
-						}))}
-						selectedIndex={selectedVideoIndex}
-						onChange={(idx) => (selectedVideoIndex = idx)}
-						depth={180}
-						spread={160}
-						tilt={16}
-						tiltDirection="right"
-						perspective={1000}
-						visibleCards={4}
-						falloff={0.24}
-						blur={4}
-						autoplay={true}
-						autoplayDelay={3200}
-						loop={true}
-						cardWidth={500}
-						cardHeight={740}
-						radius={20}
-						duration={800}
-						showIndicators={false}
-					/>
-				</div>
-
-				<!-- Video Thumbnails Section -->
-				<div class="video-thumbnails-section">
-					<div class="thumbnails-header">
-						<div class="thumbnails-title-group">
-							<h3 class="thumbnails-heading">CURATED CUTS & REELS</h3>
-							<span class="counter-badge">
-								{selectedVideoIndex + 1} / {(data.project.gallery || []).length}
-							</span>
-						</div>
-						<div class="thumbnails-controls">
-							<p class="thumbnails-hint">Click or drag with mouse to browse</p>
-							<div class="thumbnails-arrows">
-								<button
-									type="button"
-									class="thumb-arrow-btn"
-									onclick={() => scrollThumbnails(-1)}
-									aria-label="Scroll thumbnails left"
-								>
-									←
-								</button>
-								<button
-									type="button"
-									class="thumb-arrow-btn"
-									onclick={() => scrollThumbnails(1)}
-									aria-label="Scroll thumbnails right"
-								>
-									→
-								</button>
-							</div>
-						</div>
-					</div>
-
-					<!-- svelte-ignore a11y_no_static_element_interactions -->
-					<div
-						class="thumbnails-track-wrap"
-						class:is-dragging={isThumbDragging}
-						bind:this={thumbnailTrackRef}
-						onpointerdown={onThumbPointerDown}
-						onpointermove={onThumbPointerMove}
-						onpointerup={onThumbPointerUp}
-						onpointercancel={onThumbPointerUp}
-						onpointerleave={onThumbPointerUp}
-					>
-						<div class="thumbnails-track">
-							{#each data.project.gallery || [] as item, i}
-								<button
-									type="button"
-									class="thumbnail-card"
-									class:is-active={selectedVideoIndex === i}
-									onclick={() => selectThumbnail(i)}
-									aria-label="View cut {item.title || i + 1}"
-								>
-									<div class="thumbnail-preview">
-										<img
-											src={item.url}
-											alt={item.title || `Cut ${i + 1}`}
-											loading="lazy"
-											draggable="false"
-										/>
-										<div class="thumbnail-play-icon">
-											<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-												<path d="M8 5v14l11-7z" />
-											</svg>
-										</div>
-										<span class="thumbnail-duration">
-											0:{String(25 + ((i * 7) % 35)).padStart(2, '0')}
-										</span>
-									</div>
-									<div class="thumbnail-meta">
-										<span class="thumbnail-num">CUT #{String(i + 1).padStart(2, '0')}</span>
-										<span class="thumbnail-name">{item.title}</span>
-									</div>
-								</button>
-							{/each}
-						</div>
-					</div>
-				</div>
+				<!-- Neo-Brutalist Split-Pane Video Reel Studio -->
+				<VideoReelStudio items={data.project.gallery || []} />
 			{:else if data.project.id === 2}
 				<!-- Interactive 3D Digital Experiences Studio -->
 				<div class="gallery-label-header">
@@ -618,6 +468,9 @@
 			{/if}
 		</section>
 
+		<!-- Section 2.5: Featured Case Study & Interactive HUD Infographic -->
+		<ServiceCaseStudyHUD projectId={data.project.id} />
+
 		<!-- Section 3: Stats -->
 		{#if (data.project.stats || []).length > 0}
 			<section
@@ -679,7 +532,21 @@
 	.slide--intro {
 		background: var(--bg-light);
 		min-height: auto;
-		padding: 8.5rem 2rem 4.5rem;
+		padding: 7.5rem 2rem 4.5rem;
+	}
+
+	@media (max-width: 768px) {
+		.slide--intro {
+			padding: 6.75rem 1.25rem 3rem;
+		}
+	}
+
+	.back-row {
+		max-width: 1400px;
+		width: 100%;
+		margin: 0 auto 1.5rem;
+		display: flex;
+		align-items: center;
 	}
 
 	/* Neo-Brutalist Brand Identity Layout (Uses existing theme tokens only) */
@@ -1829,54 +1696,93 @@
 		color: #fffaf4;
 	}
 
-	.minimal-back-btn {
-		position: fixed;
-		top: 8.5rem; /* Moved further down below the main header */
-		left: 1.5rem;
-		width: 44px;
-		height: 44px;
-		background: var(--color-5); /* Always matches light mode theme or paper bg */
-		color: var(--color-3);
-		border: 3px solid var(--color-3);
-		border-radius: 50%;
-		display: flex;
+	.keycap-back-btn {
+		position: relative;
+		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		z-index: 1000;
-		box-shadow: 4px 4px 0 var(--color-3);
-		transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 		text-decoration: none;
+		cursor: pointer;
+		z-index: 5;
+		padding-bottom: 5px;
+		user-select: none;
 	}
 
-	:global(.dark) .minimal-back-btn {
+	/* Generous invisible hit-area around the keycap */
+	.keycap-back-btn::before {
+		content: '';
+		position: absolute;
+		inset: -14px -18px;
+		background: transparent;
+	}
+
+	.keycap-top {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.65rem;
+		padding: 0.55rem 1.05rem;
 		background: var(--service-accent);
 		color: var(--service-on-accent);
-		border-color: #1c1c1c;
-		box-shadow: 4px 4px 0 #1c1c1c;
+		border: 2px solid #111111;
+		border-radius: 6px;
+		box-shadow:
+			inset 0 2px 0 rgba(255, 255, 255, 0.35),
+			0 5px 0 #111111,
+			4px 8px 0 rgba(17, 17, 17, 0.9);
+		transition:
+			transform 110ms cubic-bezier(0.2, 0, 0, 1),
+			box-shadow 110ms cubic-bezier(0.2, 0, 0, 1),
+			filter 150ms ease;
 	}
 
-	:global(.dark) .minimal-back-btn:hover {
-		box-shadow: 7px 7px 0 #1c1c1c;
+	:global(.dark) .keycap-top {
+		border-color: #0d0d0f;
+		box-shadow:
+			inset 0 2px 0 rgba(255, 255, 255, 0.3),
+			0 5px 0 #0a0a0c,
+			4px 8px 0 rgba(0, 0, 0, 0.95);
 	}
 
-	:global(.dark) .minimal-back-btn:active {
-		box-shadow: 0px 0px 0 #1c1c1c;
+	.keycap-label {
+		font-family: 'Kinetic-LLPixel', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+		font-size: 1rem;
+		font-weight: 700;
+		letter-spacing: 0.1em;
+		line-height: 1;
 	}
 
-	.minimal-back-btn:hover {
-		transform: translate(-3px, -3px);
-		box-shadow: 7px 7px 0 var(--color-3);
-		background: var(--color-4); /* Green pop on hover */
+	.keycap-arrow-svg {
+		display: block;
+		flex-shrink: 0;
 	}
 
-	.minimal-back-btn:active {
-		transform: translate(2px, 2px);
-		box-shadow: 0px 0px 0 var(--color-3);
+	.keycap-back-btn:hover .keycap-top,
+	.keycap-back-btn:focus-visible .keycap-top {
+		transform: translateY(-1px);
+		filter: brightness(1.04);
+		box-shadow:
+			inset 0 2px 0 rgba(255, 255, 255, 0.4),
+			0 6px 0 #111111,
+			5px 10px 0 rgba(17, 17, 17, 0.92);
 	}
 
-	.minimal-back-btn svg {
-		width: 20px;
-		height: 20px;
+	.keycap-back-btn:focus-visible {
+		outline: none;
+	}
+
+	.keycap-back-btn:active .keycap-top {
+		transform: translateY(4px);
+		box-shadow:
+			inset 0 1px 0 rgba(255, 255, 255, 0.25),
+			0 1px 0 #111111,
+			1px 2px 0 rgba(17, 17, 17, 0.92);
+	}
+
+	:global(.dark) .keycap-back-btn:active .keycap-top {
+		box-shadow:
+			inset 0 1px 0 rgba(255, 255, 255, 0.2),
+			0 1px 0 #0a0a0c,
+			1px 2px 0 rgba(0, 0, 0, 0.95);
 	}
 
 	/* --- UNBOXED EDITORIAL JUMP LINKS --- */
@@ -1937,282 +1843,6 @@
 		letter-spacing: 0.2em;
 		color: #fffaf4;
 		opacity: 0.9;
-	}
-
-	.depth-carousel-wrapper {
-		width: 100%;
-		max-width: 1400px;
-		height: 840px; /* 2x size for PC */
-		margin: 1.5rem auto 0;
-		position: relative;
-		overflow: visible; /* Prevent shadow clipping */
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		scrollbar-width: none;
-		-ms-overflow-style: none;
-	}
-
-	.depth-carousel-wrapper::-webkit-scrollbar {
-		display: none;
-	}
-
-	@media (max-width: 1024px) {
-		.depth-carousel-wrapper {
-			height: 720px;
-		}
-	}
-
-	@media (max-width: 768px) {
-		.depth-carousel-wrapper {
-			height: 580px;
-		}
-	}
-
-	@media (max-width: 480px) {
-		.depth-carousel-wrapper {
-			height: 480px; /* Optimal for phone inspect viewing */
-		}
-	}
-
-	/* Video Thumbnails Section */
-	.video-thumbnails-section {
-		position: relative;
-		z-index: 50;
-		max-width: 1400px;
-		margin: 4rem auto 0;
-		padding: 0 1rem;
-		width: 100%;
-		pointer-events: auto;
-	}
-
-	.thumbnails-header {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		margin-bottom: 1.25rem;
-		padding-bottom: 0.75rem;
-		border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-		flex-wrap: wrap;
-		gap: 0.75rem;
-	}
-
-	.thumbnails-title-group {
-		display: flex;
-		align-items: center;
-		gap: 0.75rem;
-	}
-
-	.thumbnails-heading {
-		font-family: var(--font-primary, sans-serif);
-		font-weight: 900;
-		font-size: 1.05rem;
-		letter-spacing: 0.12em;
-		text-transform: uppercase;
-		color: #fff;
-		margin: 0;
-	}
-
-	.counter-badge {
-		font-size: 0.75rem;
-		font-weight: 800;
-		padding: 0.2rem 0.6rem;
-		border-radius: 999px;
-		background: rgba(107, 218, 201, 0.15);
-		border: 1px solid rgba(107, 218, 201, 0.4);
-		color: #6bdac9;
-		font-family: monospace;
-	}
-
-	.thumbnails-controls {
-		display: flex;
-		align-items: center;
-		gap: 1.25rem;
-	}
-
-	.thumbnails-hint {
-		font-size: 0.8rem;
-		color: rgba(255, 255, 255, 0.5);
-		margin: 0;
-		font-weight: 500;
-	}
-
-	.thumbnails-arrows {
-		display: flex;
-		gap: 0.5rem;
-	}
-
-	.thumb-arrow-btn {
-		width: 32px;
-		height: 32px;
-		border-radius: 50%;
-		border: 1px solid rgba(255, 255, 255, 0.2);
-		background: rgba(255, 255, 255, 0.08);
-		color: #fff;
-		display: grid;
-		place-items: center;
-		cursor: pointer;
-		font-size: 0.9rem;
-		transition: all 0.2s ease;
-	}
-
-	.thumb-arrow-btn:hover {
-		background: #6bdac9;
-		color: #0b0d12;
-		border-color: #6bdac9;
-	}
-
-	.thumbnails-track-wrap {
-		width: 100%;
-		overflow-x: auto;
-		overflow-y: hidden;
-		padding: 0.75rem 0 1.5rem;
-		scrollbar-width: thin;
-		scrollbar-color: rgba(107, 218, 201, 0.35) rgba(255, 255, 255, 0.05);
-		cursor: grab;
-		user-select: none;
-		-webkit-user-select: none;
-		touch-action: pan-y;
-	}
-
-	.thumbnails-track-wrap.is-dragging {
-		cursor: grabbing;
-		scroll-behavior: auto;
-	}
-
-	.thumbnails-track-wrap::-webkit-scrollbar {
-		height: 6px;
-	}
-
-	.thumbnails-track-wrap::-webkit-scrollbar-track {
-		background: rgba(255, 255, 255, 0.05);
-		border-radius: 999px;
-	}
-
-	.thumbnails-track-wrap::-webkit-scrollbar-thumb {
-		background: rgba(107, 218, 201, 0.35);
-		border-radius: 999px;
-	}
-
-	.thumbnails-track-wrap::-webkit-scrollbar-thumb:hover {
-		background: #6bdac9;
-	}
-
-	.thumbnails-track {
-		display: flex;
-		gap: 1.25rem;
-		width: max-content;
-		padding: 0 0.25rem;
-	}
-
-	.thumbnail-card {
-		width: 190px;
-		display: flex;
-		flex-direction: column;
-		background: rgba(20, 24, 33, 0.85);
-		border: 1px solid rgba(255, 255, 255, 0.1);
-		border-radius: 12px;
-		overflow: hidden;
-		cursor: pointer;
-		text-align: left;
-		padding: 0;
-		transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-		position: relative;
-		user-select: none;
-		-webkit-user-select: none;
-	}
-
-	.thumbnail-card * {
-		pointer-events: none; /* Crucial: stops image dragstart from canceling clicks */
-	}
-
-	.thumbnail-card:hover {
-		transform: translateY(-4px);
-		border-color: rgba(107, 218, 201, 0.5);
-		box-shadow: 0 12px 24px -6px rgba(0, 0, 0, 0.5);
-	}
-
-	.thumbnail-card.is-active {
-		border-color: #6bdac9;
-		box-shadow:
-			0 0 0 2px rgba(107, 218, 201, 0.5),
-			0 16px 32px -8px rgba(0, 0, 0, 0.7);
-		transform: translateY(-6px);
-		background: rgba(28, 35, 48, 0.95);
-	}
-
-	.thumbnail-preview {
-		width: 100%;
-		height: 110px;
-		position: relative;
-		overflow: hidden;
-		background: #000;
-	}
-
-	.thumbnail-preview img {
-		width: 100%;
-		height: 100%;
-		object-fit: cover;
-		transition: transform 0.4s ease;
-		-webkit-user-drag: none;
-	}
-
-	.thumbnail-card:hover .thumbnail-preview img {
-		transform: scale(1.08);
-	}
-
-	.thumbnail-play-icon {
-		position: absolute;
-		inset: 0;
-		display: grid;
-		place-items: center;
-		background: rgba(0, 0, 0, 0.35);
-		color: #fff;
-		opacity: 0.8;
-		transition: all 0.2s ease;
-	}
-
-	.thumbnail-card:hover .thumbnail-play-icon,
-	.thumbnail-card.is-active .thumbnail-play-icon {
-		opacity: 1;
-		color: #6bdac9;
-		background: rgba(0, 0, 0, 0.2);
-	}
-
-	.thumbnail-duration {
-		position: absolute;
-		bottom: 6px;
-		right: 6px;
-		background: rgba(0, 0, 0, 0.8);
-		color: #fff;
-		font-size: 0.65rem;
-		font-weight: 700;
-		padding: 2px 5px;
-		border-radius: 4px;
-		font-family: monospace;
-	}
-
-	.thumbnail-meta {
-		padding: 0.75rem;
-		display: flex;
-		flex-direction: column;
-		gap: 0.2rem;
-	}
-
-	.thumbnail-num {
-		font-size: 0.65rem;
-		font-weight: 800;
-		letter-spacing: 0.08em;
-		color: #6bdac9;
-	}
-
-	.thumbnail-name {
-		font-size: 0.82rem;
-		font-weight: 700;
-		color: #fff;
-		white-space: nowrap;
-		overflow: hidden;
-		text-overflow: ellipsis;
 	}
 
 	.masonry-wrap {

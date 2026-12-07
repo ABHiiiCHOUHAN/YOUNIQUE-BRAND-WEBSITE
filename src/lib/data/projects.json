@@ -235,9 +235,50 @@
     "gallery": [
       {
         "id": "1",
-        "type": "image",
-        "url": "https://picsum.photos/id/1015/600/900",
-        "title": "Cinematic Grades",
+        "type": "video",
+        "video": "/assets/videos/palkin-logo-animation.mp4",
+        "url": "/assets/videos/palkin-logo-animation.mp4",
+        "title": "Palkin Logo Animation",
+        "height": 900
+      },
+      {
+        "id": "yt-OVorw1wPeFM",
+        "type": "youtube",
+        "youtubeId": "OVorw1wPeFM",
+        "url": "https://youtube.com/shorts/OVorw1wPeFM",
+        "title": "Client Work Reel",
+        "height": 900
+      },
+      {
+        "id": "yt-Ag0kqpZppbU",
+        "type": "youtube",
+        "youtubeId": "Ag0kqpZppbU",
+        "url": "https://youtube.com/shorts/Ag0kqpZppbU?feature=share",
+        "title": "Client Work Short",
+        "height": 900
+      },
+      {
+        "id": "yt-UsypRHh7Oxs",
+        "type": "youtube",
+        "youtubeId": "UsypRHh7Oxs",
+        "url": "https://youtube.com/shorts/UsypRHh7Oxs",
+        "title": "Client Work Short 02",
+        "height": 900
+      },
+      {
+        "id": "yt-2H7l9wCqoDI",
+        "type": "youtube",
+        "youtubeId": "2H7l9wCqoDI",
+        "url": "https://youtube.com/shorts/2H7l9wCqoDI",
+        "title": "Client Work Short 03",
+        "height": 900
+      },
+      {
+        "id": "yt-eXmSCfJSemo",
+        "type": "youtube",
+        "youtubeId": "eXmSCfJSemo",
+        "url": "https://youtube.com/shorts/eXmSCfJSemo",
+        "title": "Client Work Short 04",
         "height": 900
       },
       {

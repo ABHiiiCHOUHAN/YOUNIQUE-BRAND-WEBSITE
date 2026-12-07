@@ -119,7 +119,7 @@
 			data.reviewsData?.placeholderImg || '/assets/reviews/default-placeholder.svg';
 		settings = data.settings || {
 			contactEmail: 'theyouniquedesign@gmail.com',
-			bookingLink: 'https://cal.com',
+			bookingLink: 'https://cal.com/youniqueprod',
 			xLink: '#twitter',
 			linkedinLink: '#linkedin',
 			instagramLink: '#instagram',
