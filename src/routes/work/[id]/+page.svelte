@@ -9,6 +9,7 @@
 	import PaperCrumple from '$lib/components/PaperCrumple.svelte';
 	import VideoReelStudio from '$lib/components/VideoReelStudio.svelte';
 	import DigitalStage from '$lib/components/DigitalStage.svelte';
+	import ModelStudioViewport from '$lib/components/ModelStudioViewport.svelte';
 	import ServiceCaseStudyHUD from '$lib/components/ServiceCaseStudyHUD.svelte';
 	import logoData from '$lib/data/logofolio.json';
 	import { getServiceTheme } from '$lib/data/serviceThemes.js';
@@ -318,6 +319,9 @@
 					<h2 class="sub-label">DIGITAL | EXPERIENCES</h2>
 				</div>
 				<DigitalStage />
+			{:else if data.project.id === 10}
+				<!-- Interactive 3D Studio Viewport with Texture Loupe -->
+				<ModelStudioViewport />
 			{:else if data.project.id === 9}
 				<!-- Interactive Paper Crumple Studio for Graphics & Print -->
 				<div class="paper-studio-container">
