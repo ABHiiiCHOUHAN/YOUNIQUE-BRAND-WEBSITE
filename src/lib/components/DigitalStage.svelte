@@ -670,15 +670,15 @@
 	}
 
 	.ctrl-step-btn:hover {
-		background: var(--color-1, #fdd803);
-		color: #111;
-		border-color: var(--color-1, #fdd803);
+		background: var(--service-accent, #5375d1);
+		color: var(--service-on-accent, #ffffff);
+		border-color: var(--service-accent, #5375d1);
 	}
 
 	.ctrl-slider {
 		flex: 1;
 		min-width: 70px;
-		accent-color: var(--color-1, #fdd803);
+		accent-color: var(--service-accent, #5375d1);
 		cursor: pointer;
 	}
 
@@ -760,9 +760,9 @@
 	}
 
 	.square-nav-btn:hover {
-		background: var(--color-1, #fdd803);
-		color: #111;
-		border-color: var(--color-1, #fdd803);
+		background: var(--service-accent, #5375d1);
+		color: var(--service-on-accent, #ffffff);
+		border-color: var(--service-accent, #5375d1);
 	}
 
 	.viewport-switch {
@@ -791,14 +791,18 @@
 	}
 
 	.vp-btn.is-active {
-		background: var(--color-1, #fdd803);
-		color: #111;
+		background: var(--service-accent, #5375d1);
+		color: var(--service-on-accent, #ffffff);
 	}
 
 	.telemetry-card {
 		padding: 1rem 1.15rem;
 		border: 2px solid rgba(255, 250, 244, 0.22);
-		background: #141414;
+		background: linear-gradient(
+			180deg,
+			var(--service-tint-dark, rgba(83, 117, 209, 0.14)) 0%,
+			#141414 100%
+		);
 		display: flex;
 		flex-direction: column;
 		gap: 0.45rem;
@@ -817,7 +821,7 @@
 		font-size: 0.66rem;
 		font-weight: 800;
 		letter-spacing: 0.12em;
-		color: var(--color-1, #fdd803);
+		color: var(--service-ink-dark, #7d9bf0);
 	}
 
 	.telemetry-stack {
@@ -867,8 +871,8 @@
 	}
 
 	.digital-thumb-card.is-selected {
-		border-color: var(--color-1, #fdd803);
-		box-shadow: 0 0 0 1px var(--color-1, #fdd803);
+		border-color: var(--service-accent, #5375d1);
+		box-shadow: 0 0 0 1px var(--service-accent, #5375d1);
 	}
 
 	.thumb-preview {

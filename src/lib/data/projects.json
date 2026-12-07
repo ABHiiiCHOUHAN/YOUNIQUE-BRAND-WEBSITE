@@ -662,6 +662,20 @@
     ],
     "challenge": "Crowded retail shelves buried conventional boxes, brands needed structural packaging that turned every delivery into an organic unboxing asset.",
     "creativeDirection": "Engineered custom structural dielines, sustainable inner trays, tactile print finishes, and bold multi-face display typography.",
-    "resultMetric": "2.6x organic unboxing shares across flagship SKUs"
+    "resultMetric": "2.6x organic unboxing shares across flagship SKUs",
+    "stats": [
+      {
+        "val": "18+ SKUs",
+        "label": "launched"
+      },
+      {
+        "val": "34% lift",
+        "label": "shelf impact"
+      },
+      {
+        "val": "98.5%",
+        "label": "print-ready accuracy"
+      }
+    ]
   }
 ]

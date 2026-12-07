@@ -10,10 +10,12 @@
 	import DepthCarousel from '$lib/components/DepthCarousel.svelte';
 	import DigitalStage from '$lib/components/DigitalStage.svelte';
 	import logoData from '$lib/data/logofolio.json';
+	import { getServiceTheme } from '$lib/data/serviceThemes.js';
 
 	let { data } = $props();
 	let showPage = $state(false);
 	let domeBgColor = $state(null);
+	let serviceTheme = $derived(getServiceTheme(data.project?.id));
 
 	// Paper Crumple (Graphics & Print - Project 9)
 	let selectedPrintIndex = $state(0);
@@ -142,7 +144,12 @@
 			<polyline points="12 19 5 12 12 5"></polyline>
 		</svg>
 	</a>
-	<article class="deck-page" in:fly={{ y: 50, duration: 800, delay: 100 }} out:fade>
+	<article
+		class="deck-page"
+		style="--service-folder: {serviceTheme.folder}; --service-accent: {serviceTheme.accent}; --service-on-accent: {serviceTheme.onAccent}; --service-ink-light: {serviceTheme.accentInkLight}; --service-ink-dark: {serviceTheme.accentInkDark}; --service-tint-light: {serviceTheme.tintLight}; --service-tint-dark: {serviceTheme.tintDark}; --service-border-light: {serviceTheme.borderLight}; --service-border-dark: {serviceTheme.borderDark};"
+		in:fly={{ y: 50, duration: 800, delay: 100 }}
+		out:fade
+	>
 		<!-- Section 1: Minimal Intro (Unified Neo-Brutalist Frame across all work pages) -->
 		<section class="slide slide--intro">
 			<div class="nb-intro-frame">
@@ -613,18 +620,14 @@
 
 		<!-- Section 3: Stats -->
 		{#if (data.project.stats || []).length > 0}
-			<section class="slide slide--stats">
+			<section
+				class="slide slide--stats"
+				style={data.project.id === 1 && domeBgColor ? `background-color: ${domeBgColor};` : ''}
+			>
 				<div class="stats-grid">
-					{#each data.project.stats as stat, si}
+					{#each data.project.stats as stat}
 						<div class="stat-card">
-							<div class="val" aria-label={stat.val}>
-								{#each stat.val.split(' ') as word, wi}
-									<span
-										class="stat-kinetic-word stat-loop-{((si + wi) % 4) + 1}"
-										data-word={word}>{word}</span
-									>{#if wi < stat.val.split(' ').length - 1}{' '}{/if}
-								{/each}
-							</div>
+							<div class="val">{stat.val}</div>
 							<div class="label">{stat.label}</div>
 						</div>
 					{/each}
@@ -642,6 +645,18 @@
 		--bg-dark: var(--color-3, #1c1c1c);
 		--text-dark: var(--color-3, #1c1c1c);
 		--text-light: var(--color-5, #f4f4f4);
+	}
+
+	.deck-page {
+		--service-ink: var(--service-ink-light);
+		--service-tint: var(--service-tint-light);
+		--service-border: var(--service-border-light);
+	}
+
+	:global(.dark) .deck-page {
+		--service-ink: var(--service-ink-dark);
+		--service-tint: var(--service-tint-dark);
+		--service-border: var(--service-border-dark);
 	}
 
 	.deck-page {
@@ -898,15 +913,16 @@
 	}
 
 	.nb-action-tab:hover {
-		background: var(--text-dark);
-		color: var(--bg-light);
-		box-shadow: 4px 4px 0px var(--color-1);
+		background: var(--service-accent);
+		color: var(--service-on-accent);
+		border-color: var(--text-dark);
+		box-shadow: 4px 4px 0px var(--text-dark);
 		transform: translate(-2px, -2px);
 	}
 
 	.nb-action-tab:active {
 		transform: translate(0, 0);
-		box-shadow: 0 0 0 var(--color-1);
+		box-shadow: 0 0 0 var(--text-dark);
 	}
 
 	.nb-spec-strip {
@@ -927,6 +943,10 @@
 		align-items: center;
 	}
 
+	.nb-spec-cell.nb-spec-accent {
+		background: var(--service-tint);
+	}
+
 	.nb-spec-cell:last-child {
 		border-right: none;
 	}
@@ -934,8 +954,8 @@
 	.nb-accent-tag {
 		display: inline-block;
 		padding: 0.25rem 0.55rem;
-		background: var(--color-1);
-		color: #111111;
+		background: var(--service-accent);
+		color: var(--service-on-accent);
 		border: 1.5px solid var(--text-dark);
 		border-radius: 0;
 		font-weight: 900;
@@ -1100,7 +1120,7 @@
 		bottom: 0;
 		width: 48px;
 		height: 3px;
-		background: var(--color-1, #ffd600);
+		background: var(--service-ink);
 	}
 
 	@media (max-width: 960px) {
@@ -1175,7 +1195,8 @@
 	.nav-btn:hover {
 		transform: translate(-3px, -3px);
 		box-shadow: 7px 7px 0 var(--text-dark);
-		background: var(--color-1, #ffd200);
+		background: var(--service-accent);
+		color: var(--service-on-accent);
 	}
 	.nav-btn:active {
 		transform: translate(2px, 2px);
@@ -1196,7 +1217,7 @@
 		position: relative;
 		border-radius: 0;
 		overflow: hidden;
-		background: var(--color-1, #ffd200); /* Neo brutalist pop color placeholder */
+		background: var(--service-accent); /* Service-themed pop color placeholder */
 		border: 4px solid var(--text-dark); /* Thicker neo brutal border */
 		margin: -2px; /* Overlap borders */
 		box-shadow: 4px 4px 0 var(--text-dark);
@@ -1356,9 +1377,9 @@
 	}
 
 	.zoom-step-btn:hover {
-		background: var(--color-1, #fdd803);
-		color: #111;
-		border-color: var(--color-1, #fdd803);
+		background: var(--service-accent);
+		color: var(--service-on-accent);
+		border-color: var(--service-accent);
 	}
 
 	.stage-hint {
@@ -1412,7 +1433,7 @@
 		appearance: none;
 		width: 14px;
 		height: 14px;
-		background: var(--color-1, #fdd803);
+		background: var(--service-accent);
 		border: 1.5px solid #111;
 		border-radius: 0;
 		cursor: pointer;
@@ -1421,7 +1442,7 @@
 	.zoom-slider::-moz-range-thumb {
 		width: 14px;
 		height: 14px;
-		background: var(--color-1, #fdd803);
+		background: var(--service-accent);
 		border: 1.5px solid #111;
 		border-radius: 0;
 		cursor: pointer;
@@ -1445,9 +1466,9 @@
 	}
 
 	.zoom-reset-btn:hover {
-		background: var(--color-1, #fdd803);
-		color: #111;
-		border-color: var(--color-1, #fdd803);
+		background: var(--service-accent);
+		color: var(--service-on-accent);
+		border-color: var(--service-accent);
 	}
 
 	.print-toolbar {
@@ -1483,9 +1504,9 @@
 	}
 
 	.square-nav-btn:hover {
-		background: var(--color-1, #fdd803);
-		color: #111;
-		border-color: var(--color-1, #fdd803);
+		background: var(--service-accent);
+		color: var(--service-on-accent);
+		border-color: var(--service-accent);
 	}
 
 	.print-counter {
@@ -1524,7 +1545,7 @@
 
 	.print-thumb-card.is-selected {
 		opacity: 1;
-		border-color: var(--color-1, #fdd803);
+		border-color: var(--service-accent);
 	}
 
 	.thumb-preview {
@@ -1713,7 +1734,7 @@
 		letter-spacing: 0.12em;
 		padding: 0.45rem 0.75rem;
 		border: 1.5px solid rgba(255, 250, 244, 0.35);
-		color: var(--color-1, #ffd600);
+		color: var(--service-ink-dark);
 		background: #1c1c1c;
 	}
 
@@ -1756,21 +1777,19 @@
 
 	/* Stats Section */
 	.slide--stats {
-		background: var(--bg-light);
+		background: #1c1c1c;
+		color: #fffaf4;
 		min-height: auto;
-		padding: 1.5rem 2rem;
-		transition: background-color 0.3s ease;
-	}
-
-	:global(.dark) .slide--stats {
-		background: var(--color-5, #3d3d3d);
+		padding: 1.5rem 2rem 2.75rem;
+		border-top: 1px solid rgba(255, 250, 244, 0.12);
+		transition: background-color 0.65s cubic-bezier(0.22, 1, 0.36, 1);
 	}
 
 	.stats-grid {
 		display: flex;
 		justify-content: center;
 		align-items: center;
-		gap: 4.5rem;
+		gap: 3rem;
 		max-width: 1400px;
 		margin: 0 auto;
 		width: 100%;
@@ -1789,165 +1808,25 @@
 		text-align: center;
 	}
 
-	.stat-card:first-child {
-		background: transparent;
-		color: inherit;
-	}
-
-	.small-icon {
-		display: none;
-	}
-
 	.val {
-		font-family: 'Space Mono', monospace;
-		font-size: clamp(2.1rem, 3.6vw, 3rem);
+		font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+		font-size: clamp(1.15rem, 1.8vw, 1.45rem);
 		font-weight: 700;
 		margin-top: 0;
-		color: var(--color-3, #1c1c1c);
-		letter-spacing: -0.02em;
-		transition: color 0.3s ease;
-	}
-
-	:global(.dark) .val {
-		color: var(--color-1, #fdd803) !important;
-	}
-
-	.stat-kinetic-word {
-		position: relative;
-		display: inline-block;
-		color: transparent !important;
-		user-select: none;
-		white-space: pre;
-	}
-
-	.stat-kinetic-word::before {
-		content: attr(data-word);
-		position: absolute;
-		top: 50%;
-		left: 50%;
-		transform: translate(-50%, -50%);
-		color: var(--color-3, #1c1c1c);
-		font-family: inherit;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		white-space: nowrap;
-		transition: font-family 0.1s ease;
-		pointer-events: none;
-	}
-
-	:global(.dark) .stat-kinetic-word::before {
-		color: var(--color-1, #fdd803);
-	}
-
-	@keyframes statWordKinetic1 {
-		0%,
-		70% {
-			font-family: inherit;
-			transform: translate(-50%, -50%) rotate(0deg) scale(1);
-		}
-		72% {
-			font-family: 'Kinetic-LLPixel';
-			transform: translate(-50%, -50%) rotate(1deg) scale(0.92);
-		}
-		75% {
-			font-family: 'Rubik Mono One';
-			transform: translate(-50%, -50%) rotate(-1.5deg) scale(0.88);
-		}
-		100% {
-			font-family: inherit;
-			transform: translate(-50%, -50%) rotate(0deg) scale(1);
-		}
-	}
-
-	@keyframes statWordKinetic2 {
-		0%,
-		73% {
-			font-family: inherit;
-			transform: translate(-50%, -50%) rotate(0deg) scale(1);
-		}
-		76% {
-			font-family: 'Nauryz';
-			transform: translate(-50%, -50%) rotate(1.2deg) scale(0.95);
-		}
-		80% {
-			font-family: 'Kalamayka';
-			transform: translate(-50%, -50%) rotate(-1deg) scale(0.92);
-		}
-		100% {
-			font-family: inherit;
-			transform: translate(-50%, -50%) rotate(0deg) scale(1);
-		}
-	}
-
-	@keyframes statWordKinetic3 {
-		0%,
-		65% {
-			font-family: inherit;
-			transform: translate(-50%, -50%) rotate(0deg) scale(1);
-		}
-		70% {
-			font-family: 'Rubik Mono One';
-			transform: translate(-50%, -50%) rotate(1.5deg) scale(0.88);
-		}
-		74% {
-			font-family: 'Kinetic-LLPixel';
-			transform: translate(-50%, -50%) rotate(-2deg) scale(0.92);
-		}
-		100% {
-			font-family: inherit;
-			transform: translate(-50%, -50%) rotate(0deg) scale(1);
-		}
-	}
-
-	@keyframes statWordKinetic4 {
-		0%,
-		78% {
-			font-family: inherit;
-			transform: translate(-50%, -50%) rotate(0deg) scale(1);
-		}
-		82% {
-			font-family: 'Kalamayka';
-			transform: translate(-50%, -50%) rotate(1.5deg) scale(0.92);
-		}
-		86% {
-			font-family: 'Nauryz';
-			transform: translate(-50%, -50%) rotate(-1deg) scale(0.95);
-		}
-		100% {
-			font-family: inherit;
-			transform: translate(-50%, -50%) rotate(0deg) scale(1);
-		}
-	}
-
-	.stat-loop-1::before {
-		animation: statWordKinetic1 9.5s infinite 0.2s;
-	}
-	.stat-loop-2::before {
-		animation: statWordKinetic2 12s infinite 3s;
-	}
-	.stat-loop-3::before {
-		animation: statWordKinetic3 14.5s infinite 1.5s;
-	}
-	.stat-loop-4::before {
-		animation: statWordKinetic4 17s infinite 0.9s;
+		color: var(--service-ink-dark, #fffaf4);
+		letter-spacing: -0.01em;
+		line-height: 1.2;
 	}
 
 	.label {
-		font-family: 'Unbounded', sans-serif; /* Standard grotesk look */
-		font-size: 0.75rem;
-		opacity: 0.65;
-		margin-top: 0.5rem;
+		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+		font-size: 0.66rem;
+		opacity: 0.62;
+		margin-top: 0.35rem;
 		text-transform: uppercase;
 		font-weight: 700;
-		letter-spacing: 0.1em;
-		color: var(--color-3, #1c1c1c);
-		transition: color 0.3s ease, opacity 0.3s ease;
-	}
-
-	:global(.dark) .label {
-		color: #fffaf4 !important;
-		opacity: 0.85 !important;
+		letter-spacing: 0.12em;
+		color: #fffaf4;
 	}
 
 	.minimal-back-btn {
@@ -1970,8 +1849,8 @@
 	}
 
 	:global(.dark) .minimal-back-btn {
-		background: var(--color-1); /* Pop yellow on dark mode back icon */
-		color: #1c1c1c; /* Force dark icon color for contrast */
+		background: var(--service-accent);
+		color: var(--service-on-accent);
 		border-color: #1c1c1c;
 		box-shadow: 4px 4px 0 #1c1c1c;
 	}
@@ -2373,16 +2252,16 @@
 		}
 
 		.stats-grid {
-			flex-direction: column;
-			gap: 3rem;
-			padding: 2rem;
+			flex-wrap: wrap;
+			gap: 1.75rem;
+			padding: 0.5rem 0;
 		}
 		.stat-card {
 			padding: 0;
 			min-height: auto;
 		}
 		.val {
-			font-size: 2rem;
+			font-size: 1.15rem;
 		}
 		.label {
 			font-size: 0.6rem;
