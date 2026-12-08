@@ -199,7 +199,12 @@
 				<div class="footer-inner">
 					<div class="footer-main-grid">
 						<div class="footer-brand-box">
-							<img src="/assets/3_footer_logo.png" alt="Younique Logo" class="footer-logo" />
+							<img
+								src="/assets/3_footer_logo.png"
+								alt="Younique Logo"
+								class="footer-logo"
+								loading="lazy"
+							/>
 							<p class="footer-tagline">Pushing limits and<br />breaking patterns<br />since 2024.</p>
 						</div>
 
