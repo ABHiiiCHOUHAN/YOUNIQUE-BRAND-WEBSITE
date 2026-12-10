@@ -200,7 +200,7 @@
 					<div class="footer-main-grid">
 						<div class="footer-brand-box">
 							<img
-								src="/assets/3_footer_logo.png"
+								src="/assets/brand/footer-logo.png"
 								alt="Younique Logo"
 								class="footer-logo"
 								loading="lazy"
@@ -362,8 +362,8 @@
 			height 0.4s cubic-bezier(0.16, 1, 0.3, 1),
 			transform 0.3s ease;
 		position: relative;
-		-webkit-mask-image: url('/assets/2_site_logo.svg');
-		mask-image: url('/assets/2_site_logo.svg');
+		-webkit-mask-image: url('/assets/brand/site-logo.svg');
+		mask-image: url('/assets/brand/site-logo.svg');
 		-webkit-mask-size: contain;
 		mask-size: contain;
 		-webkit-mask-repeat: no-repeat;

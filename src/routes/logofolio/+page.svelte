@@ -9,7 +9,7 @@
 	let logos = $derived(
 		logoData.map((d, i) => ({
 			...d,
-			image: `/assets/branding/logofolio/${i + 1}.png`
+			image: `/assets/work/branding/logofolio/${i + 1}.png`
 		}))
 	);
 </script>

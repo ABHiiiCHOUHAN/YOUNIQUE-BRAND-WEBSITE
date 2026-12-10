@@ -9,42 +9,42 @@
 			title: 'Brand Identity',
 			color: '#FD5A04',
 			tabPos: '5%',
-			sticker: '/assets/service-icons/SI5.png'
+			sticker: '/assets/brand/service-icons/SI5.png'
 		},
 		{
 			id: 2,
 			title: 'Digital\nExperien\nces',
 			color: '#5375D1',
 			tabPos: '20%',
-			sticker: '/assets/service-icons/SI3.png'
+			sticker: '/assets/brand/service-icons/SI3.png'
 		},
 		{
 			id: 7,
 			title: 'Social\nMedia\nManage\nment',
 			color: '#FFF602',
 			tabPos: '35%',
-			sticker: '/assets/service-icons/SI6.png'
+			sticker: '/assets/brand/service-icons/SI6.png'
 		},
 		{
 			id: 8,
 			title: 'Video Editing',
 			color: '#6BDAC9',
 			tabPos: '50%',
-			sticker: '/assets/service-icons/SI1.png'
+			sticker: '/assets/brand/service-icons/SI1.png'
 		},
 		{
 			id: 9,
 			title: 'Graphics & Print',
 			color: '#6FC1E3',
 			tabPos: '65%',
-			sticker: '/assets/service-icons/SI4.png'
+			sticker: '/assets/brand/service-icons/SI4.png'
 		},
 		{
 			id: 10,
 			title: '3D Models',
 			color: '#FFFAF4',
 			tabPos: '80%',
-			sticker: '/assets/service-icons/SI2.png'
+			sticker: '/assets/brand/service-icons/SI2.png'
 		},
 		{
 			id: 11,
@@ -52,7 +52,7 @@
 			mobileTitle: 'PACKAGING\nDESIGN',
 			color: '#B39DDB',
 			tabPos: '95%',
-			sticker: '/assets/service-icons/SI8.png'
+			sticker: '/assets/brand/service-icons/SI8.png'
 		}
 	];
 

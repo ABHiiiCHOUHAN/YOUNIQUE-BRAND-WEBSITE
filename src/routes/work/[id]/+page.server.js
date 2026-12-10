@@ -33,7 +33,7 @@ export async function load({ fetch, params }) {
 
 		let folderItems = [];
 		try {
-			const videosDir = path.resolve('static/assets/videos');
+			const videosDir = path.resolve('static/assets/work/videos');
 			const entries = await fs.readdir(videosDir, { withFileTypes: true });
 			const videoFiles = entries
 				.filter((entry) => entry.isFile() && VIDEO_EXTS.has(path.extname(entry.name).toLowerCase()))
@@ -41,7 +41,7 @@ export async function load({ fetch, params }) {
 				.sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }));
 
 			folderItems = videoFiles.map((file, idx) => {
-				const src = `/assets/videos/${encodeURIComponent(file)}`;
+				const src = `/assets/work/videos/${encodeURIComponent(file)}`;
 				return {
 					id: String(idx + 1),
 					type: 'video',

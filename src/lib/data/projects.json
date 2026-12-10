@@ -5,7 +5,7 @@
     "tag": "ID / VISUAL",
     "year": "2024",
     "icon": "✦",
-    "cover": "/assets/branding/File 1.jpeg",
+    "cover": "/assets/work/branding/File 1.jpeg",
     "desc": "Systems engineered to be unmistakable.",
     "fullDesc": "We architect distinctive visual identities, from custom wordmarks and typographic hierarchies to full-scale brand systems, built to command attention across every touchpoint.",
     "stats": [
@@ -25,42 +25,42 @@
     "gallery": [
       {
         "type": "image",
-        "url": "/assets/branding/File 1.jpeg",
+        "url": "/assets/work/branding/File 1.jpeg",
         "title": "Brand Strategy"
       },
       {
         "type": "image",
-        "url": "/assets/branding/File 2.jpeg",
+        "url": "/assets/work/branding/File 2.jpeg",
         "title": "Logo Concept"
       },
       {
         "type": "image",
-        "url": "/assets/branding/File 3.jpeg",
+        "url": "/assets/work/branding/File 3.jpeg",
         "title": "Visual Pattern"
       },
       {
         "type": "image",
-        "url": "/assets/branding/File 4.jpeg",
+        "url": "/assets/work/branding/File 4.jpeg",
         "title": "Typography"
       },
       {
         "type": "image",
-        "url": "/assets/branding/File 1.jpeg",
+        "url": "/assets/work/branding/File 1.jpeg",
         "title": "Main Visual"
       },
       {
         "type": "image",
-        "url": "/assets/branding/File 2.jpeg",
+        "url": "/assets/work/branding/File 2.jpeg",
         "title": "Details"
       },
       {
         "type": "image",
-        "url": "/assets/branding/File 3.jpeg",
+        "url": "/assets/work/branding/File 3.jpeg",
         "title": "Applications"
       },
       {
         "type": "image",
-        "url": "/assets/branding/File 4.jpeg",
+        "url": "/assets/work/branding/File 4.jpeg",
         "title": "Final Result"
       }
     ],
@@ -75,7 +75,7 @@
     "year": "2024",
     "tone": "blue",
     "icon": "🌐",
-    "cover": "/assets/digital/cover.jpg",
+    "cover": "/assets/work/digital/cover.jpg",
     "desc": "Clean structure. Loud energy.",
     "fullDesc": "We craft digital ecosystems that vibrate. Our focus is on high-performance architecture and seamless user journeys that bridge the gap between art and tech.",
     "stats": [
@@ -95,52 +95,52 @@
     "gallery": [
       {
         "type": "image",
-        "url": "/assets/digital/1.jpg",
+        "url": "/assets/work/digital/1.jpg",
         "title": "UX Flow"
       },
       {
         "type": "image",
-        "url": "/assets/digital/2.jpg",
+        "url": "/assets/work/digital/2.jpg",
         "title": "Mobile UI"
       },
       {
         "type": "image",
-        "url": "/assets/digital/3.jpg",
+        "url": "/assets/work/digital/3.jpg",
         "title": "Design System"
       },
       {
         "type": "image",
-        "url": "/assets/digital/4.jpg",
+        "url": "/assets/work/digital/4.jpg",
         "title": "Code View"
       },
       {
         "type": "image",
-        "url": "/assets/digital/5.jpg",
+        "url": "/assets/work/digital/5.jpg",
         "title": "Backend"
       },
       {
         "type": "image",
-        "url": "/assets/digital/6.jpg",
+        "url": "/assets/work/digital/6.jpg",
         "title": "Interactive"
       },
       {
         "type": "image",
-        "url": "/assets/digital/7.jpg",
+        "url": "/assets/work/digital/7.jpg",
         "title": "Mobile First"
       },
       {
         "type": "image",
-        "url": "/assets/digital/8.jpg",
+        "url": "/assets/work/digital/8.jpg",
         "title": "Architecture"
       },
       {
         "type": "image",
-        "url": "/assets/digital/9.jpg",
+        "url": "/assets/work/digital/9.jpg",
         "title": "Core System"
       },
       {
         "type": "image",
-        "url": "/assets/digital/10.jpg",
+        "url": "/assets/work/digital/10.jpg",
         "title": "Final Product"
       }
     ],
@@ -155,7 +155,7 @@
     "year": "2024",
     "tone": "dark",
     "icon": "📱",
-    "cover": "/assets/social/cover.jpg",
+    "cover": "/assets/work/social/cover.jpg",
     "desc": "Attention is the new currency.",
     "fullDesc": "We manage your social presence from strategy to execution. Focusing on viral loops, community engagement, and aesthetic consistency across all platforms.",
     "stats": [
@@ -175,32 +175,32 @@
     "gallery": [
       {
         "type": "image",
-        "url": "/assets/social/IMG_6068.jpg",
+        "url": "/assets/work/social/IMG_6068.jpg",
         "title": "Campaign Launch"
       },
       {
         "type": "image",
-        "url": "/assets/social/IMG_6069.PNG",
+        "url": "/assets/work/social/IMG_6069.PNG",
         "title": "Social Feed"
       },
       {
         "type": "image",
-        "url": "/assets/social/dasd.png",
+        "url": "/assets/work/social/dasd.png",
         "title": "Grid View"
       },
       {
         "type": "image",
-        "url": "/assets/social/Gemini_Generated_Image_cz3fy9cz3fy9cz3f.png",
+        "url": "/assets/work/social/Gemini_Generated_Image_cz3fy9cz3fy9cz3f.png",
         "title": "Engagement Stats"
       },
       {
         "type": "image",
-        "url": "/assets/social/IMG_6068.jpg",
+        "url": "/assets/work/social/IMG_6068.jpg",
         "title": "Viral Content"
       },
       {
         "type": "image",
-        "url": "/assets/social/IMG_6069.PNG",
+        "url": "/assets/work/social/IMG_6069.PNG",
         "title": "Brand Story"
       }
     ],
@@ -236,8 +236,8 @@
       {
         "id": "1",
         "type": "video",
-        "video": "/assets/videos/palkin-logo-animation.mp4",
-        "url": "/assets/videos/palkin-logo-animation.mp4",
+        "video": "/assets/work/videos/palkin-logo-animation.mp4",
+        "url": "/assets/work/videos/palkin-logo-animation.mp4",
         "title": "Palkin Logo Animation",
         "height": 900
       },
@@ -496,7 +496,7 @@
     "year": "2024",
     "tone": "dark",
     "icon": "🎨",
-    "cover": "/assets/graphics/cover.jpg",
+    "cover": "/assets/work/graphics/cover.jpg",
     "desc": "Physical designs you can touch.",
     "fullDesc": "Layout, typography, and print production. We design posters, books, and packaging that make an impact in the real world.",
     "stats": [
@@ -516,52 +516,52 @@
     "gallery": [
       {
         "type": "image",
-        "url": "/assets/graphics/1.jpg",
+        "url": "/assets/work/graphics/1.jpg",
         "title": "Gallery Wall"
       },
       {
         "type": "image",
-        "url": "/assets/graphics/2.jpg",
+        "url": "/assets/work/graphics/2.jpg",
         "title": "Letterpress"
       },
       {
         "type": "image",
-        "url": "/assets/graphics/3.jpg",
+        "url": "/assets/work/graphics/3.jpg",
         "title": "Book Layout"
       },
       {
         "type": "image",
-        "url": "/assets/graphics/4.jpg",
+        "url": "/assets/work/graphics/4.jpg",
         "title": "Ink Mixing"
       },
       {
         "type": "image",
-        "url": "/assets/graphics/5.jpg",
+        "url": "/assets/work/graphics/5.jpg",
         "title": "Finished Print"
       },
       {
         "type": "image",
-        "url": "/assets/graphics/6.jpg",
+        "url": "/assets/work/graphics/6.jpg",
         "title": "Poster Set"
       },
       {
         "type": "image",
-        "url": "/assets/graphics/7.jpg",
+        "url": "/assets/work/graphics/7.jpg",
         "title": "Typography Set"
       },
       {
         "type": "image",
-        "url": "/assets/graphics/8.jpg",
+        "url": "/assets/work/graphics/8.jpg",
         "title": "Color Swatch"
       },
       {
         "type": "image",
-        "url": "/assets/graphics/9.jpg",
+        "url": "/assets/work/graphics/9.jpg",
         "title": "Paper Texture"
       },
       {
         "type": "image",
-        "url": "/assets/graphics/10.jpg",
+        "url": "/assets/work/graphics/10.jpg",
         "title": "Bound Volume"
       }
     ],
@@ -576,7 +576,7 @@
     "year": "2024",
     "tone": "yellow",
     "icon": "🪐",
-    "cover": "/assets/models/cover.jpg",
+    "cover": "/assets/work/models/cover.jpg",
     "desc": "Depth beyond the screen.",
     "fullDesc": "Full-stack CGI and 3D modeling for products, environments, and character design. We build assets that look and feel tactile.",
     "stats": [
@@ -596,52 +596,52 @@
     "gallery": [
       {
         "type": "image",
-        "url": "/assets/models/1.jpg",
+        "url": "/assets/work/models/1.jpg",
         "title": "Abstract CGI"
       },
       {
         "type": "image",
-        "url": "/assets/models/2.jpg",
+        "url": "/assets/work/models/2.jpg",
         "title": "Mesh Flow"
       },
       {
         "type": "image",
-        "url": "/assets/models/3.jpg",
+        "url": "/assets/work/models/3.jpg",
         "title": "Lighting Rig"
       },
       {
         "type": "image",
-        "url": "/assets/models/cover.jpg",
+        "url": "/assets/work/models/cover.jpg",
         "title": "Texture Map"
       },
       {
         "type": "image",
-        "url": "/assets/models/5.jpg",
+        "url": "/assets/work/models/5.jpg",
         "title": "Final Render"
       },
       {
         "type": "image",
-        "url": "/assets/models/6.jpg",
+        "url": "/assets/work/models/6.jpg",
         "title": "Shadow Study"
       },
       {
         "type": "image",
-        "url": "/assets/models/7.jpg",
+        "url": "/assets/work/models/7.jpg",
         "title": "Polygon Mesh"
       },
       {
         "type": "image",
-        "url": "/assets/models/8.jpg",
+        "url": "/assets/work/models/8.jpg",
         "title": "Environment"
       },
       {
         "type": "image",
-        "url": "/assets/models/9.jpg",
+        "url": "/assets/work/models/9.jpg",
         "title": "Node Setup"
       },
       {
         "type": "image",
-        "url": "/assets/models/10.jpg",
+        "url": "/assets/work/models/10.jpg",
         "title": "CGI Final"
       }
     ],
@@ -656,23 +656,23 @@
     "year": "2024",
     "tone": "purple",
     "icon": "📦",
-    "cover": "/assets/packaging/cover.jpg",
+    "cover": "/assets/work/packaging/cover.jpg",
     "desc": "Tangible brand experiences.",
     "fullDesc": "We design and engineer product packaging that stands out on shelves and delivers memorable unboxing experiences, blending form, function, and aesthetics seamlessly.",
     "gallery": [
       {
         "type": "image",
-        "url": "/assets/packaging/1.jpg",
+        "url": "/assets/work/packaging/1.jpg",
         "title": "Box Structural Concept"
       },
       {
         "type": "image",
-        "url": "/assets/packaging/2.jpg",
+        "url": "/assets/work/packaging/2.jpg",
         "title": "Product Label Design"
       },
       {
         "type": "image",
-        "url": "/assets/packaging/3.jpg",
+        "url": "/assets/work/packaging/3.jpg",
         "title": "Sustainable Inner Trays"
       },
       {

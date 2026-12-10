@@ -130,7 +130,7 @@
 					class:active={i === activeIndex}
 				>
 					<div class="paper-note" style="background: {review.color || '#FFE499'};">
-						<img src="/assets/paperclip.jpg" alt="clip" class="paper-clip" />
+						<img src="/assets/brand/paperclip.jpg" alt="clip" class="paper-clip" />
 
 						<div class="client-photo {review.shape || 'circle'}">
 							<img

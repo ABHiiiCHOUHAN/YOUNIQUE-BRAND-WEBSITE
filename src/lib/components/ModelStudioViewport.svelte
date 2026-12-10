@@ -4,25 +4,25 @@
 			code: 'CAM 01',
 			name: 'HERO',
 			spec: '50MM • F/2.8 • CYCLES',
-			url: '/assets/models/1.jpg'
+			url: '/assets/work/models/1.jpg'
 		},
 		{
 			code: 'CAM 02',
 			name: 'WIREFRAME',
 			spec: '35MM • TOPOLOGY',
-			url: '/assets/models/2.jpg'
+			url: '/assets/work/models/2.jpg'
 		},
 		{
 			code: 'CAM 03',
 			name: 'LIGHTING RIG',
 			spec: '85MM • 3-PT STUDIO',
-			url: '/assets/models/3.jpg'
+			url: '/assets/work/models/3.jpg'
 		},
 		{
 			code: 'CAM 04',
 			name: 'TEXTURE MAP',
 			spec: '4K • PBR ROUGHNESS',
-			url: '/assets/models/cover.jpg'
+			url: '/assets/work/models/cover.jpg'
 		}
 	];
 

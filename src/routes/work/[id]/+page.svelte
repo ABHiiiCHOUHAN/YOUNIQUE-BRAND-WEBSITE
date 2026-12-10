@@ -41,7 +41,7 @@
 	let logos = $derived(
 		logoData.map((d, i) => ({
 			...d,
-			image: `/assets/branding/logofolio/${i + 1}.png`
+			image: `/assets/work/branding/logofolio/${i + 1}.png`
 		}))
 	);
 	let currentGroupIdx = $state(0);
@@ -330,7 +330,7 @@
 						{#key selectedPrintIndex}
 							<div class="paper-stage-wrapper">
 								<PaperCrumple
-									src={data.project.gallery[selectedPrintIndex]?.url || '/assets/graphics/1.jpg'}
+									src={data.project.gallery[selectedPrintIndex]?.url || '/assets/work/graphics/1.jpg'}
 									alt={data.project.gallery[selectedPrintIndex]?.title || 'Print Art'}
 									width={400}
 									height={540}

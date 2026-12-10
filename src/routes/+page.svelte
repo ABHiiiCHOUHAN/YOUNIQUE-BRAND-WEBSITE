@@ -25,7 +25,7 @@
 				<div class="box-defy">
 					<div
 						class="hero-deco deco-big-sun is-constant pc-d-sun"
-						style="--deco-url: url('/assets/hero-kinetic-elements/sun-rectangle.svg'); --deco-color: var(--color-sun); --deco-size: clamp(180px, 22vw, 260px);"
+						style="--deco-url: url('/assets/brand/kinetic/sun-rectangle.svg'); --deco-color: var(--color-sun); --deco-size: clamp(180px, 22vw, 260px);"
 					></div>
 					<svg class="trim-path-svg"><rect rx="4" class="trim-path-rect" /></svg>
 					<span
@@ -49,7 +49,7 @@
 				<div class="the-group">
 					<div
 						class="hero-deco deco-big-explosion is-constant-slow"
-						style="--deco-url: url('/assets/hero-kinetic-elements/explosion.svg'); --deco-color: var(--color-explosion); --deco-size: clamp(200px, 28vw, 300px);"
+						style="--deco-url: url('/assets/brand/kinetic/explosion.svg'); --deco-color: var(--color-explosion); --deco-size: clamp(200px, 28vw, 300px);"
 					></div>
 					<span class="text-the">THE</span>
 				</div>
@@ -155,7 +155,7 @@
 		position: absolute;
 		inset: 0;
 		background-color: var(--color-3);
-		background-image: url('/assets/BG 2.avif');
+		background-image: url('/assets/brand/bg-grid.avif');
 		background-size: cover;
 		background-position: center;
 		z-index: -1;

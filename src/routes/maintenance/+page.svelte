@@ -202,8 +202,8 @@
 		height: 70px;
 		background: #fff;
 		display: block;
-		-webkit-mask-image: url('/assets/2_site_logo.svg');
-		mask-image: url('/assets/2_site_logo.svg');
+		-webkit-mask-image: url('/assets/brand/site-logo.svg');
+		mask-image: url('/assets/brand/site-logo.svg');
 		-webkit-mask-size: contain;
 		mask-size: contain;
 		-webkit-mask-repeat: no-repeat;
