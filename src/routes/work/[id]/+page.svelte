@@ -1135,16 +1135,16 @@
 	.slide--gallery.is-print {
 		padding-top: 0;
 		padding-bottom: 0;
-		background-color: #f3f9fc;
-		background-image: radial-gradient(rgba(18, 109, 148, 0.22) 1px, transparent 1px);
+		background-color: var(--bg-light, #fffaf4);
+		background-image: radial-gradient(rgba(28, 28, 28, 0.036) 1px, transparent 1px);
 		background-size: 22px 22px;
 	}
 
 	.slide--gallery.is-digital {
-		background-color: #f4f7ff;
+		background-color: var(--bg-light, #fffaf4);
 		background-image:
-			linear-gradient(rgba(71, 104, 196, 0.14) 1px, transparent 1px),
-			linear-gradient(90deg, rgba(71, 104, 196, 0.14) 1px, transparent 1px);
+			linear-gradient(rgba(28, 28, 28, 0.024) 1px, transparent 1px),
+			linear-gradient(90deg, rgba(28, 28, 28, 0.024) 1px, transparent 1px);
 		background-size: 36px 36px;
 	}
 
@@ -1159,17 +1159,17 @@
 	}
 
 	:global(.dark) .slide--gallery.is-print {
-		background-color: #0d161b;
-		background-image: radial-gradient(rgba(111, 193, 227, 0.2) 1px, transparent 1px);
+		background-color: #141418;
+		background-image: radial-gradient(rgba(255, 250, 244, 0.036) 1px, transparent 1px);
 		background-size: 22px 22px;
 		color: #fffaf4;
 	}
 
 	:global(.dark) .slide--gallery.is-digital {
-		background-color: #0e1322;
+		background-color: #141418;
 		background-image:
-			linear-gradient(rgba(83, 117, 209, 0.18) 1px, transparent 1px),
-			linear-gradient(90deg, rgba(83, 117, 209, 0.18) 1px, transparent 1px);
+			linear-gradient(rgba(255, 250, 244, 0.024) 1px, transparent 1px),
+			linear-gradient(90deg, rgba(255, 250, 244, 0.024) 1px, transparent 1px);
 		background-size: 36px 36px;
 		color: #fffaf4;
 	}

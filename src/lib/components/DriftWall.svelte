@@ -55,16 +55,60 @@
 		return cols;
 	});
 
+	let lastPointerSample = 0;
+	let enterTimer = null;
+	let leaveTimer = null;
+
 	function handlePointerMove(e) {
 		if (!stageEl || !parallax) return;
+		const now = performance.now();
+		if (now - lastPointerSample < 48) return;
 		const rect = stageEl.getBoundingClientRect();
-		const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-		const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
-		pointerX = Math.max(-1, Math.min(1, nx));
-		pointerY = Math.max(-1, Math.min(1, ny));
+		const nx = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / rect.width) * 2 - 1));
+		const ny = Math.max(-1, Math.min(1, ((e.clientY - rect.top) / rect.height) * 2 - 1));
+		if (Math.hypot(nx - pointerX, ny - pointerY) < 0.025) return;
+		lastPointerSample = now;
+		pointerX = nx;
+		pointerY = ny;
+	}
+
+	function handleTileEnter(tileKey) {
+		if (leaveTimer) {
+			clearTimeout(leaveTimer);
+			leaveTimer = null;
+		}
+		if (hoveredId === tileKey) return;
+		if (enterTimer) clearTimeout(enterTimer);
+		const delay = hoveredId ? 35 : 55;
+		enterTimer = setTimeout(() => {
+			hoveredId = tileKey;
+			enterTimer = null;
+		}, delay);
+	}
+
+	function handleTileLeave(tileKey) {
+		if (enterTimer) {
+			clearTimeout(enterTimer);
+			enterTimer = null;
+		}
+		if (hoveredId === tileKey) {
+			if (leaveTimer) clearTimeout(leaveTimer);
+			leaveTimer = setTimeout(() => {
+				if (hoveredId === tileKey) hoveredId = null;
+				leaveTimer = null;
+			}, 140);
+		}
 	}
 
 	function handlePointerLeave() {
+		if (enterTimer) {
+			clearTimeout(enterTimer);
+			enterTimer = null;
+		}
+		if (leaveTimer) {
+			clearTimeout(leaveTimer);
+			leaveTimer = null;
+		}
 		isWallHovered = false;
 		hoveredId = null;
 		pointerX = 0;
@@ -92,8 +136,15 @@
 			lastTime = now;
 
 			// Smooth pointer parallax damping
-			smoothX += (pointerX - smoothX) * 0.08;
-			smoothY += (pointerY - smoothY) * 0.08;
+			const dx = pointerX - smoothX;
+			const dy = pointerY - smoothY;
+			if (Math.abs(dx) > 0.0005 || Math.abs(dy) > 0.0005) {
+				smoothX += dx * 0.045;
+				smoothY += dy * 0.045;
+			} else if (smoothX !== pointerX || smoothY !== pointerY) {
+				smoothX = pointerX;
+				smoothY = pointerY;
+			}
 
 			if (!reducedMotion && !(pauseOnHover && isWallHovered) && !focusedItem) {
 				for (let c = 0; c < activeColumns; c++) {
@@ -115,6 +166,8 @@
 		rafId = requestAnimationFrame(tick);
 
 		return () => {
+			if (enterTimer) clearTimeout(enterTimer);
+			if (leaveTimer) clearTimeout(leaveTimer);
 			cancelAnimationFrame(rafId);
 			window.removeEventListener('resize', updateCols);
 		};
@@ -216,16 +269,16 @@
 							class:is-hovered={isTileHovered}
 							class:use-grayscale={grayscale}
 							aria-label={item.title || 'View packaging design'}
-							onpointerenter={() => (hoveredId = tileKey)}
-							onpointerleave={() => {
-								if (hoveredId === tileKey) hoveredId = null;
-							}}
+							onpointerenter={() => handleTileEnter(tileKey)}
+							onpointerleave={() => handleTileLeave(tileKey)}
 							onclick={(e) => openFocus(item, e)}
 						>
-							<img src={item.url} alt={item.title || 'Packaging work'} loading="lazy" draggable="false" />
-							{#if item.title}
-								<div class="tile-caption">{item.title}</div>
-							{/if}
+							<div class="drift-tile-inner">
+								<img src={item.url} alt={item.title || 'Packaging work'} loading="lazy" draggable="false" />
+								{#if item.title}
+									<div class="tile-caption">{item.title}</div>
+								{/if}
+							</div>
 						</button>
 					{/each}
 				</div>
@@ -311,20 +364,30 @@
 		position: relative;
 		width: 100%;
 		aspect-ratio: var(--dw-aspect);
-		border-radius: var(--dw-radius);
-		overflow: hidden;
 		border: none;
 		padding: 0;
 		background: transparent;
 		text-align: left;
 		transform-style: preserve-3d;
+		overflow: visible;
+		transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+		cursor: zoom-in;
+	}
+
+	.drift-tile-inner {
+		position: relative;
+		width: 100%;
+		height: 100%;
+		border-radius: var(--dw-radius);
+		overflow: hidden;
+		backface-visibility: hidden;
+		-webkit-backface-visibility: hidden;
 		transform: translate3d(0, 0, 0);
 		transition:
-			transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-			filter 0.35s ease,
-			opacity 0.35s ease,
-			box-shadow 0.42s cubic-bezier(0.22, 1, 0.36, 1);
-		cursor: zoom-in;
+			transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+			filter 0.45s ease,
+			box-shadow 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+		pointer-events: none;
 	}
 
 	.drift-stage.has-focus .drift-wall {
@@ -377,7 +440,7 @@
 		text-align: center;
 	}
 
-	.drift-tile.use-grayscale {
+	.drift-tile.use-grayscale .drift-tile-inner {
 		filter: grayscale(1) contrast(1.04);
 	}
 
@@ -388,6 +451,9 @@
 	.drift-tile.is-hovered {
 		z-index: 30;
 		opacity: 1 !important;
+	}
+
+	.drift-tile.is-hovered .drift-tile-inner {
 		filter: grayscale(0) contrast(1) !important;
 		transform: translate3d(0, 0, var(--dw-lift)) scale(1.03);
 		box-shadow: 0 28px 60px rgba(0, 0, 0, 0.55);
