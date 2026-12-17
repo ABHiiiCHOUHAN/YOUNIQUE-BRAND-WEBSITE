@@ -219,7 +219,7 @@
 			{#if post.image}
 				<img src={post.image} alt={post.title} class="hero-img" />
 			{/if}
-			<div class="id-tag">ID: {post.id.toString().slice(-4)}</div>
+			<div class="id-tag">ID: {post.id.toString().slice(-4).padStart(3, '0')}</div>
 		</div>
 
 		<!-- svelte-ignore a11y_no_static_element_interactions -->

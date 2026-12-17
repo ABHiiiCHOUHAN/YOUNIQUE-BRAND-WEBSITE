@@ -10,6 +10,7 @@
 	import VideoReelStudio from '$lib/components/VideoReelStudio.svelte';
 	import DigitalStage from '$lib/components/DigitalStage.svelte';
 	import ModelStudioViewport from '$lib/components/ModelStudioViewport.svelte';
+	import DriftWall from '$lib/components/DriftWall.svelte';
 	import ServiceCaseStudyHUD from '$lib/components/ServiceCaseStudyHUD.svelte';
 	import logoData from '$lib/data/logofolio.json';
 	import { getServiceTheme } from '$lib/data/serviceThemes.js';
@@ -185,6 +186,7 @@
 			id="project-showcase"
 			class="slide slide--gallery"
 			class:is-branding={data.project.id === 1}
+			class:is-packaging={data.project.id === 11}
 			style={data.project.id === 1 && domeBgColor ? `background-color: ${domeBgColor};` : ''}
 		>
 			{#if data.project.id === 7}
@@ -452,6 +454,26 @@
 						</div>
 					</div>
 				</div>
+			{:else if data.project.id === 11}
+				<DriftWall
+					items={data.project.gallery}
+					tileWidth={280}
+					tileHeight={220}
+					perspective={2400}
+					depth={130}
+					parallax={1}
+					fade={0.3}
+					pauseOnHover={true}
+					grayscale={true}
+					turn={0}
+					tilt={0}
+					gap={8}
+					columns={4}
+					radius={2}
+					roll={1}
+					dim={0.25}
+					lift={100}
+				/>
 			{:else}
 				<div class="gallery-bento layout-{data.project.id}">
 					{#each currentSet as item, i}
@@ -1016,6 +1038,11 @@
 
 	.slide--gallery.is-branding {
 		padding-top: 0;
+	}
+
+	.slide--gallery.is-packaging {
+		padding: 0;
+		overflow: hidden;
 	}
 
 	.gallery-header {

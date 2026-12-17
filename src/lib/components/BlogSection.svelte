@@ -149,7 +149,7 @@
 							<div class="post-body">
 								<div class="post-header">
 									<time class="date">{post.date}</time>
-									<div class="post-num">#{post.id.toString().slice(-2)}</div>
+									<div class="post-num">#{String(i + 1).padStart(2, '0')}</div>
 								</div>
 								<h3 class="post-title">{post.title}</h3>
 								<p class="excerpt">{post.excerpt}</p>

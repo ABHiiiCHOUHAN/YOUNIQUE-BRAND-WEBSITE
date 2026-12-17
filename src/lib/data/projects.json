@@ -656,53 +656,78 @@
     "year": "2024",
     "tone": "purple",
     "icon": "📦",
-    "cover": "/assets/work/packaging/cover.jpg",
+    "cover": "/assets/work/packaging/5.jpg",
     "desc": "Tangible brand experiences.",
-    "fullDesc": "We design and engineer product packaging that stands out on shelves and delivers memorable unboxing experiences, blending form, function, and aesthetics seamlessly.",
+    "fullDesc": "We design product packaging that stands out on shelves and delivers memorable unboxing experiences, blending form, typography, and visual aesthetics seamlessly.",
     "gallery": [
       {
         "type": "image",
         "url": "/assets/work/packaging/1.jpg",
-        "title": "Box Structural Concept"
+        "title": "Shift Wellness — Box Design"
       },
       {
         "type": "image",
         "url": "/assets/work/packaging/2.jpg",
-        "title": "Product Label Design"
+        "title": "Yellow Jacket Bar-B-Q — Label System"
       },
       {
         "type": "image",
         "url": "/assets/work/packaging/3.jpg",
-        "title": "Sustainable Inner Trays"
+        "title": "Juice Face Oil — Minimalist Packaging"
       },
       {
         "type": "image",
-        "url": "https://picsum.photos/1200/1200?random=114",
-        "title": "Premium Finishing"
+        "url": "/assets/work/packaging/4.jpg",
+        "title": "Boocha Kombucha — Multi-Pack Carrier"
       },
       {
         "type": "image",
-        "url": "https://picsum.photos/1000/600?random=115",
-        "title": "Full Lineup Mockup"
+        "url": "/assets/work/packaging/5.jpg",
+        "title": "Lumé Glow Elixir — Box & Bottle"
       },
       {
         "type": "image",
-        "url": "https://picsum.photos/800/1200?random=116",
-        "title": "Texture Testing"
+        "url": "/assets/work/packaging/6.jpg",
+        "title": "VoltX Gaming — Retail Box System"
       },
       {
         "type": "image",
-        "url": "https://picsum.photos/600/900?random=117",
-        "title": "Typography on Pack"
+        "url": "/assets/work/packaging/7.jpg",
+        "title": "DIY Mascot — Carton Design"
       },
       {
         "type": "image",
-        "url": "https://picsum.photos/1200/900?random=118",
-        "title": "Unboxing Experience"
+        "url": "/assets/work/packaging/8.jpg",
+        "title": "Melt Baby Melt — Fragrance Lineup"
+      },
+      {
+        "type": "image",
+        "url": "/assets/work/packaging/9.jpg",
+        "title": "PowerCore 30W — Hardware Packaging"
+      },
+      {
+        "type": "image",
+        "url": "/assets/work/packaging/10.jpg",
+        "title": "Morvia Cookie Crunch — Box Design"
+      },
+      {
+        "type": "image",
+        "url": "/assets/work/packaging/11.jpg",
+        "title": "The Cornish Jar — Illustrated Labels"
+      },
+      {
+        "type": "image",
+        "url": "/assets/work/packaging/12.jpg",
+        "title": "Stash Tea — Botanical Box Series"
+      },
+      {
+        "type": "image",
+        "url": "/assets/work/packaging/13.jpg",
+        "title": "Dirty Kisses — Lip Gloss Packaging"
       }
     ],
-    "challenge": "Crowded retail shelves buried conventional boxes, brands needed structural packaging that turned every delivery into an organic unboxing asset.",
-    "creativeDirection": "Engineered custom structural dielines, sustainable inner trays, tactile print finishes, and bold multi-face display typography.",
+    "challenge": "Crowded retail shelves buried conventional boxes; brands needed standout packaging design that turned every product into an organic visual moment.",
+    "creativeDirection": "Crafted bold shelf-ready packaging artwork, custom label systems, tactile print finishes, and multi-face display typography.",
     "resultMetric": "2.6x organic unboxing shares across flagship SKUs",
     "stats": [
       {
