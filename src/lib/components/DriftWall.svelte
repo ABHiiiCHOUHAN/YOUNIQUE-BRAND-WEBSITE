@@ -1,7 +1,7 @@
 <script>
 	import { onMount } from 'svelte';
-	import { fade as fadeTransition, scale } from 'svelte/transition';
-	import { cubicOut } from 'svelte/easing';
+	import { fade as fadeTransition } from 'svelte/transition';
+	import { cubicOut, quintOut } from 'svelte/easing';
 
 	let {
 		items = [],
@@ -26,6 +26,7 @@
 	let stageEl = $state(null);
 	let hoveredId = $state(null);
 	let focusedItem = $state(null);
+	let focusOrigin = $state({ dx: 0, dy: 0, sx: 0.38, sy: 0.38 });
 	let isWallHovered = $state(false);
 	let pointerX = $state(0);
 	let pointerY = $state(0);
@@ -124,12 +125,45 @@
 		}
 	}
 
-	function openFocus(item) {
+	function openFocus(item, e) {
+		const rect = e?.currentTarget?.getBoundingClientRect?.();
+		if (rect) {
+			const cx = window.innerWidth / 2;
+			const cy = window.innerHeight / 2;
+			const tileCx = rect.left + rect.width / 2;
+			const tileCy = rect.top + rect.height / 2;
+			const targetW = Math.min(window.innerWidth * 0.82, 720);
+			const targetH = window.innerHeight * 0.68;
+			const ratio = Math.max(0.18, Math.min(0.85, Math.min(rect.width / targetW, rect.height / targetH)));
+			focusOrigin = {
+				dx: tileCx - cx,
+				dy: tileCy - cy,
+				sx: ratio,
+				sy: ratio
+			};
+		} else {
+			focusOrigin = { dx: 0, dy: 0, sx: 0.45, sy: 0.45 };
+		}
 		focusedItem = item;
 	}
 
 	function closeFocus() {
 		focusedItem = null;
+	}
+
+	function fluidZoom(node, { duration = 480 } = {}) {
+		const { dx, dy, sx } = focusOrigin;
+		return {
+			duration,
+			easing: quintOut,
+			css: (t) => {
+				const inv = 1 - t;
+				const tx = dx * inv;
+				const ty = dy * inv;
+				const s = sx + (1 - sx) * t;
+				return `transform: translate3d(${tx}px, ${ty}px, 0) scale(${s}); opacity: ${Math.min(1, t * 1.35)};`;
+			}
+		};
 	}
 </script>
 
@@ -186,7 +220,7 @@
 							onpointerleave={() => {
 								if (hoveredId === tileKey) hoveredId = null;
 							}}
-							onclick={() => openFocus(item)}
+							onclick={(e) => openFocus(item, e)}
 						>
 							<img src={item.url} alt={item.title || 'Packaging work'} loading="lazy" draggable="false" />
 							{#if item.title}
@@ -207,13 +241,10 @@
 			aria-modal="true"
 			aria-label={focusedItem.title || 'Packaging Preview'}
 			tabindex="-1"
-			transition:fadeTransition={{ duration: 220 }}
+			transition:fadeTransition={{ duration: 320, easing: cubicOut }}
 			onclick={closeFocus}
 		>
-			<div
-				class="drift-focus-card"
-				transition:scale={{ duration: 360, start: 0.72, opacity: 0, easing: cubicOut }}
-			>
+			<div class="drift-focus-card" transition:fluidZoom={{ duration: 480 }}>
 				<img src={focusedItem.url} alt={focusedItem.title || 'Packaging work'} draggable="false" />
 				{#if focusedItem.title}
 					<div class="drift-focus-title">{focusedItem.title}</div>
@@ -256,6 +287,9 @@
 		gap: var(--dw-gap);
 		transform-style: preserve-3d;
 		will-change: transform;
+		transition:
+			filter 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+			opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1);
 	}
 
 	.drift-col {
@@ -294,11 +328,8 @@
 	}
 
 	.drift-stage.has-focus .drift-wall {
-		filter: blur(4px);
-		opacity: 0.28;
-		transition:
-			filter 0.3s ease,
-			opacity 0.3s ease;
+		filter: blur(6px);
+		opacity: 0.24;
 	}
 
 	.drift-focus-overlay {
@@ -309,7 +340,8 @@
 		align-items: center;
 		justify-content: center;
 		padding: 2rem;
-		background: rgba(18, 18, 18, 0.58);
+		background: rgba(18, 18, 18, 0.62);
+		backdrop-filter: blur(4px);
 		cursor: zoom-out;
 	}
 
@@ -321,6 +353,7 @@
 		max-width: min(82vw, 720px);
 		max-height: 82dvh;
 		pointer-events: none;
+		will-change: transform, opacity;
 	}
 
 	.drift-focus-card img {

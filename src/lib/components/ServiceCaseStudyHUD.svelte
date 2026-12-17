@@ -117,10 +117,7 @@
 						{#each cs.title.split(' ') as word, wi}
 							<span class="cs-word" style="--wi: {wi};">
 								{#each word.split('') as ch, ci}
-									<span
-										class="cs-char {wi === 0 && ci === 0 ? 'is-accent-glyph' : ''}"
-										style="--ci: {wi * 4 + ci};"
-									>{ch}</span>
+									<span class="cs-char" style="--ci: {wi * 4 + ci};">{ch}</span>
 								{/each}
 							</span>{#if wi < cs.title.split(' ').length - 1}{' '}{/if}
 						{/each}
@@ -188,7 +185,6 @@
 									<div class="jog-wheel" style="transform: rotate({playheadPct * 3.6}deg);" aria-hidden="true">
 										<span class="jog-notch"></span>
 									</div>
-									<label class="jog-label" for="nle-scrub">SCRUB CUT</label>
 									<input
 										id="nle-scrub"
 										type="range"
@@ -208,11 +204,6 @@
 					{:else if cs.type === 'brand'}
 						<!-- 2. BRAND IDENTITY: Kinetic Type Specimen & Swatch Switcher -->
 						<div class="nb-hud">
-							<div class="nb-hud-bar">
-								<span class="nb-mono">TYPE SPECIMEN // GRID</span>
-								<span class="nb-mono-accent">CLICK SWATCHES</span>
-							</div>
-
 							<div class="brand-hud-grid">
 								<button
 									type="button"
@@ -223,7 +214,6 @@
 								>
 									<div class="crosshair ch-tl" aria-hidden="true"></div>
 									<div class="crosshair ch-br" aria-hidden="true"></div>
-									<span class="nb-mono">DISPLAY TYPE</span>
 									<span class="brand-aa-kinetic">Aa Bb</span>
 								</button>
 
@@ -231,7 +221,6 @@
 									class="brand-mark-cell"
 									style="background: {BRAND_SWATCHES[activeSwatchIdx].bg}; color: {BRAND_SWATCHES[activeSwatchIdx].fg};"
 								>
-									<span class="nb-mono">MARK // {BRAND_SWATCHES[activeSwatchIdx].label}</span>
 									<div class="brand-k-box">K.</div>
 								</div>
 							</div>
@@ -244,9 +233,8 @@
 										style="background: {sw.bg}; color: {sw.fg};"
 										onclick={() => (activeSwatchIdx = i)}
 										aria-label="Select {sw.label} swatch"
-									>
-										{sw.label}
-									</button>
+										title={sw.label}
+									></button>
 								{/each}
 							</div>
 						</div>
@@ -254,25 +242,22 @@
 						<!-- 3. DIGITAL EXPERIENCES: Live Telemetry & Interactive Bar Matrix -->
 						<div class="nb-hud">
 							<div class="nb-hud-bar">
-								<span class="nb-mono">APP.VELOCE.FINANCE</span>
+								<span class="nb-mono">VELOCE</span>
 								<button
 									type="button"
 									class="nb-deploy-toggle {deployedLive ? 'is-live' : ''}"
 									onclick={() => (deployedLive = !deployedLive)}
 								>
 									<span class="status-sq" aria-hidden="true"></span>
-									{deployedLive ? 'LIVE // DEPLOY ↗' : 'STAGED // DEPLOY ↗'}
+									{deployedLive ? 'LIVE ↗' : 'STAGED ↗'}
 								</button>
 							</div>
 
 							<div class="digital-matrix-body">
 								<div class="digital-readout-row">
-									<div>
-										<div class="nb-mono">TREASURY VOLUME</div>
-										<div class="digital-big-num">{DIGITAL_BARS[hoveredBarIdx].val}</div>
-									</div>
+									<div class="digital-big-num">{DIGITAL_BARS[hoveredBarIdx].val}</div>
 									<div class="digital-quarter-tag">
-										{DIGITAL_BARS[hoveredBarIdx].label} // +24.8%
+										{DIGITAL_BARS[hoveredBarIdx].label}
 									</div>
 								</div>
 
@@ -308,18 +293,15 @@
 
 							<div class="social-matrix-grid">
 								<div class="social-cell social-cell--accent">
-									<span class="nb-mono">01 // DROP</span>
-									<span class="social-cell-big">SOLA<br />LAUNCH</span>
+									<span class="social-cell-big">SOLA</span>
 									<div class="social-meter"><span style="width: 92%;"></span></div>
 								</div>
 								<div class="social-cell">
-									<span class="nb-mono">02 // REEL</span>
 									<span class="social-cell-big">1.2M ▶</span>
 									<div class="social-meter"><span style="width: 78%;"></span></div>
 								</div>
 								<div class="social-cell">
-									<span class="nb-mono">03 // SWIPE</span>
-									<span class="social-cell-big">18.4% ER</span>
+									<span class="social-cell-big">18.4%</span>
 									<div class="social-meter"><span style="width: 86%;"></span></div>
 								</div>
 							</div>
@@ -328,13 +310,13 @@
 						<!-- 5. GRAPHICS & PRINT: CMYK Registration & Swiss Grid Proof -->
 						<div class="nb-hud">
 							<div class="nb-hud-bar">
-								<span class="nb-mono">A1 PROOF // 300 DPI</span>
+								<span class="nb-mono">A1 // 300 DPI</span>
 								<button
 									type="button"
 									class="nb-deploy-toggle {cmykSplit ? 'is-live' : ''}"
 									onclick={() => (cmykSplit = !cmykSplit)}
 								>
-									{cmykSplit ? 'CMYK OFFSET: ON' : 'CMYK OFFSET: OFF'}
+									{cmykSplit ? 'CMYK: ON' : 'CMYK: OFF'}
 								</button>
 							</div>
 
@@ -352,16 +334,11 @@
 								<span class="crop-mark cm-br" aria-hidden="true">⊕</span>
 
 								<div class="proof-poster proof-poster--accent">
-									<span class="nb-mono">2026 // +</span>
 									<div class="proof-word">MONO<br />WEEK</div>
 								</div>
 
 								<div class="proof-poster proof-poster--paper">
 									<div class="proof-reg-badge">05</div>
-									<div class="proof-spec-lines">
-										<span>PANTONE 298C</span>
-										<span>100% BLACK INK</span>
-									</div>
 								</div>
 							</div>
 						</div>
@@ -375,7 +352,7 @@
 									class="nb-deploy-toggle {meshMode === 'shaded' ? 'is-live' : ''}"
 									onclick={() => (meshMode = meshMode === 'wireframe' ? 'shaded' : 'wireframe')}
 								>
-									MODE: {meshMode.toUpperCase()}
+									{meshMode.toUpperCase()}
 								</button>
 							</div>
 
@@ -400,19 +377,13 @@
 									<line x1="105" y1="35" x2="15" y2="85" class="iso-edge" />
 									<polygon points="60,26 90,43 90,77 60,94 30,77 30,43" class="iso-inner" />
 								</svg>
-
-								<div class="cad-viewport-foot">
-									<span class="nb-mono">128K POLYS // PBR</span>
-									<span class="nb-mono">CYCLES 8K</span>
-								</div>
 							</div>
 						</div>
 					{:else}
 						<!-- 7. PACKAGING: Animated Structural Dieline Blueprint -->
 						<div class="nb-hud">
 							<div class="nb-hud-bar">
-								<span class="nb-mono">DIELINE // 120MM × 85MM</span>
-								<span class="nb-mono-accent">FSC 350GSM</span>
+								<span class="nb-mono">120 × 85MM</span>
 							</div>
 
 							<div class="pkg-blueprint-stage">
@@ -435,7 +406,7 @@
 										onmouseenter={() => (activeCadPanel = 'front')}
 										onclick={() => (activeCadPanel = 'front')}
 									>
-										<span class="nb-mono">FRONT // 85MM</span>
+										<span class="nb-mono">FRONT</span>
 										<span class="pkg-brand">VERVE</span>
 									</button>
 
@@ -445,7 +416,7 @@
 										onmouseenter={() => (activeCadPanel = 'flap')}
 										onclick={() => (activeCadPanel = 'flap')}
 									>
-										<span class="nb-mono">SIDE FLAP</span>
+										<span class="nb-mono">SIDE</span>
 									</button>
 
 									<button
@@ -454,8 +425,7 @@
 										onmouseenter={() => (activeCadPanel = 'tuck')}
 										onclick={() => (activeCadPanel = 'tuck')}
 									>
-										<span class="nb-mono">TUCK // 120MM</span>
-										<span class="pkg-tuck-tab">LOCK TAB</span>
+										<span class="nb-mono">TUCK</span>
 									</button>
 								</div>
 							</div>
@@ -491,13 +461,15 @@
 		width: 100%;
 	}
 
-	/* Sharp 1px Architectural Grid Container (0px radius everywhere) */
+	/* Clean Open Grid (no heavy outer box) */
 	.cs-arch-frame {
 		display: grid;
 		grid-template-columns: repeat(12, minmax(0, 1fr));
-		border: 1px solid var(--text-dark, #1c1c1c);
+		align-items: center;
+		gap: 2.5rem;
+		border: none;
 		border-radius: 0;
-		background: var(--bg-light, #fffaf4);
+		background: transparent;
 		opacity: 0;
 		transform: translateY(16px);
 		transition:
@@ -511,65 +483,59 @@
 	}
 
 	:global(.dark) .cs-arch-frame {
-		border-color: rgba(255, 250, 244, 0.24);
-		background: #141418;
+		background: transparent;
 	}
 
 	.cs-left-cell {
 		grid-column: span 5;
-		padding: 2.25rem;
-		border-right: 1px solid var(--text-dark, #1c1c1c);
+		padding: 0.5rem 0;
+		border-right: none;
 		display: flex;
 		flex-direction: column;
-		justify-content: space-between;
-		gap: 1.75rem;
-	}
-
-	:global(.dark) .cs-left-cell {
-		border-right-color: rgba(255, 250, 244, 0.24);
+		justify-content: center;
+		gap: 1.35rem;
 	}
 
 	.cs-right-cell {
 		grid-column: span 7;
-		padding: 1.75rem;
+		padding: 0;
 		display: flex;
 		flex-direction: column;
 		justify-content: center;
 	}
 
 	@media (max-width: 1024px) {
+		.cs-arch-frame {
+			gap: 1.75rem;
+		}
 		.cs-left-cell {
 			grid-column: span 12;
-			border-right: none;
-			border-bottom: 1px solid var(--text-dark, #1c1c1c);
-			padding: 1.75rem;
-		}
-		:global(.dark) .cs-left-cell {
-			border-bottom-color: rgba(255, 250, 244, 0.24);
+			padding: 0;
 		}
 		.cs-right-cell {
 			grid-column: span 12;
-			padding: 1.25rem;
+			padding: 0;
 		}
 	}
 
 	.cs-index-tag {
 		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 		font-size: 0.72rem;
-		font-weight: 800;
+		font-weight: 700;
 		letter-spacing: 0.14em;
 		text-transform: uppercase;
 		color: var(--service-ink);
+		opacity: 0.78;
 	}
 
 	.cs-kinetic-title {
 		margin: 0;
 		font-family: var(--font-heading, 'Space Grotesk', system-ui, sans-serif);
-		font-size: clamp(1.9rem, 3.2vw, 2.85rem);
-		font-weight: 900;
-		line-height: 0.98;
-		letter-spacing: -0.03em;
-		text-transform: uppercase;
+		font-size: clamp(1.75rem, 2.8vw, 2.45rem);
+		font-weight: 800;
+		line-height: 1.1;
+		letter-spacing: -0.025em;
+		text-transform: none;
 	}
 
 	.cs-char {
@@ -587,22 +553,18 @@
 		transform: translateY(0);
 	}
 
-	.cs-char.is-accent-glyph {
-		font-family: 'Kinetic-LLPixel', var(--font-heading, sans-serif);
-		color: var(--service-ink);
-	}
-
-	/* Single High-Contrast Solid --service-accent Stat Block */
+	/* Clean Left-Accented Stat Readout */
 	.cs-impact-block {
-		padding: 1rem 1.2rem;
-		background: var(--service-accent);
-		color: var(--service-on-accent);
-		border: 2px solid #111111;
+		padding: 0.25rem 0 0.25rem 1rem;
+		background: transparent;
+		color: inherit;
+		border: none;
+		border-left: 3px solid var(--service-accent);
 		border-radius: 0;
-		box-shadow: 4px 4px 0 #111111;
+		box-shadow: none;
 		display: flex;
 		flex-direction: column;
-		gap: 0.2rem;
+		gap: 0.25rem;
 		width: fit-content;
 		max-width: 100%;
 	}

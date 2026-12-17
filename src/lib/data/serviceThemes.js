@@ -1,15 +1,15 @@
 export const SERVICE_THEMES = {
 	1: {
 		name: 'Brand Identity',
-		folder: '#FD5A04',
-		accent: '#FD5A04',
+		folder: '#E8E2D6',
+		accent: '#E8E2D6',
 		onAccent: '#111111',
-		accentInkLight: '#C23E00',
-		accentInkDark: '#FF7A33',
-		tintLight: 'rgba(253, 90, 4, 0.1)',
-		tintDark: 'rgba(253, 90, 4, 0.14)',
-		borderLight: '#C23E00',
-		borderDark: '#FD5A04'
+		accentInkLight: '#1C1C1C',
+		accentInkDark: '#F5EFE6',
+		tintLight: 'rgba(28, 28, 28, 0.06)',
+		tintDark: 'rgba(255, 250, 244, 0.1)',
+		borderLight: '#1C1C1C',
+		borderDark: '#E8E2D6'
 	},
 	2: {
 		name: 'Digital Experiences',

@@ -66,6 +66,19 @@
 	let sheenY = $state(35);
 
 	let isDragging = $state(false);
+	let controlsVisible = $state(false);
+	let controlsHovering = $state(false);
+	let idleTimer = null;
+
+	function wakeControls() {
+		controlsVisible = true;
+		if (idleTimer) clearTimeout(idleTimer);
+		idleTimer = setTimeout(() => {
+			if (!controlsHovering && !isDragging) {
+				controlsVisible = false;
+			}
+		}, 1800);
+	}
 	let startX = 0;
 	let startY = 0;
 	let startRotX = 8;
@@ -87,6 +100,7 @@
 
 	onDestroy(() => {
 		if (rafId) cancelAnimationFrame(rafId);
+		if (idleTimer) clearTimeout(idleTimer);
 	});
 
 	function selectExperience(idx) {
@@ -110,6 +124,7 @@
 	}
 
 	function handlePointerDown(e) {
+		wakeControls();
 		isDragging = true;
 		startX = e.clientX;
 		startY = e.clientY;
@@ -119,6 +134,7 @@
 	}
 
 	function handlePointerMove(e) {
+		wakeControls();
 		if (stageRef) {
 			const rect = stageRef.getBoundingClientRect();
 			if (rect.width > 0 && rect.height > 0) {
@@ -142,13 +158,13 @@
 </script>
 
 <div class="digital-studio">
-	<!-- Left Column: Interactive 3D Spatial Stage + Controls -->
+	<!-- Left Column: Open 3D Interactive Stage + Minimal Controls -->
 	<div class="digital-stage-col">
 		<div
 			bind:this={stageRef}
 			class="digital-stage"
 			class:is-dragging={isDragging}
-			style="background-color: {activeItem.bgTint}; --stage-accent: {activeItem.accent};"
+			style="--stage-accent: {activeItem.accent};"
 			role="region"
 			aria-label="Interactive 3D Website Viewport"
 			onpointerdown={handlePointerDown}
@@ -156,41 +172,21 @@
 			onpointerup={handlePointerUp}
 			onpointercancel={handlePointerUp}
 		>
-			<!-- Subtle architectural grid backdrop -->
-			<div class="stage-bg-grid" aria-hidden="true"></div>
-
 			<!-- 3D Perspective Assembly -->
 			<div
 				class="device-rig"
 				class:is-mobile={deviceMode === 'mobile'}
 				style="transform: scale({zoom}) rotateX({currentRotX}deg) rotateY({currentRotY}deg);"
 			>
-				<!-- Layer 0 (Back): Blueprint Wireframe Plane -->
+				<!-- Layer 0 (Back): Subtle Blueprint Depth Plane -->
 				<div
 					class="layer-blueprint"
 					style="transform: translateZ({-70 * explodeDepth}px);"
 					aria-hidden="true"
-				>
-					<div class="blueprint-cols">
-						{#each Array(deviceMode === 'mobile' ? 4 : 8) as _}
-							<div class="bp-col"></div>
-						{/each}
-					</div>
-					<span class="bp-tag">
-						{deviceMode === 'mobile' ? '4-COL / 390PX' : '12-COL / 1440PX'}
-					</span>
-				</div>
+				></div>
 
-				<!-- Layer 1 (Core): Physical Viewport Frame -->
+				<!-- Layer 1 (Core): Clean Viewport Frame -->
 				<div class="layer-device-frame">
-					<div class="frame-chrome">
-						<div class="chrome-dots" aria-hidden="true">
-							<span></span><span></span><span></span>
-						</div>
-						<div class="chrome-url">{activeItem.url}</div>
-						<div class="chrome-mode">{deviceMode.toUpperCase()}</div>
-					</div>
-
 					<div class="frame-viewport">
 						<img
 							src={activeItem.image}
@@ -206,82 +202,46 @@
 						></div>
 					</div>
 				</div>
+			</div>
 
-				<!-- Layer 2 (Front): Floating Kinetic UI Tokens -->
-				<div
-					class="layer-floating-ui"
-					style="transform: translateZ({64 * explodeDepth}px);"
-					aria-hidden="true"
-				>
-					<div class="float-pill float-top-left">
-						<span class="pulse-dot"></span>
-						<span>{activeItem.floatingBadge}</span>
+			<!-- Auto-Hiding Vertical Analogue Faders beside the 3D element -->
+			<!-- svelte-ignore a11y_no_static_element_interactions -->
+			<div
+				class="digital-control-bar"
+				class:is-visible={controlsVisible || controlsHovering}
+				onpointerdown={(e) => {
+					e.stopPropagation();
+					wakeControls();
+				}}
+				onpointerenter={() => {
+					controlsHovering = true;
+					wakeControls();
+				}}
+				onpointerleave={() => {
+					controlsHovering = false;
+					wakeControls();
+				}}
+			>
+				<div class="fader-unit">
+					<span class="ctrl-readout">{Math.round(zoom * 100)}%</span>
+					<div class="fader-slot">
+						<input
+							class="fader-input"
+							type="range"
+							min="0.75"
+							max="1.45"
+							step="0.05"
+							bind:value={zoom}
+							aria-label="Zoom viewport"
+						/>
 					</div>
-					<div class="float-card float-bottom-right">
-						<span class="float-label">TELEMETRY</span>
-						<span class="float-value">{activeItem.metric}</span>
-					</div>
+					<span class="ctrl-label">ZOOM</span>
 				</div>
 			</div>
-
-			<div class="stage-hint">
-				<span>DRAG TO ORBIT 3D</span>
-			</div>
-		</div>
-
-		<!-- Tactile Control Bar (Zoom + Layer Explode + Reset) -->
-		<div class="digital-control-bar">
-			<div class="ctrl-group">
-				<span class="ctrl-label">ZOOM</span>
-				<button
-					type="button"
-					class="ctrl-step-btn"
-					onclick={() => stepZoom(-0.1)}
-					aria-label="Zoom out"
-				>
-					-
-				</button>
-				<input
-					class="ctrl-slider"
-					type="range"
-					min="0.75"
-					max="1.45"
-					step="0.05"
-					bind:value={zoom}
-					aria-label="Zoom viewport"
-				/>
-				<button
-					type="button"
-					class="ctrl-step-btn"
-					onclick={() => stepZoom(0.1)}
-					aria-label="Zoom in"
-				>
-					+
-				</button>
-				<span class="ctrl-readout">{Math.round(zoom * 100)}%</span>
-			</div>
-
-			<div class="ctrl-divider" aria-hidden="true"></div>
-
-			<div class="ctrl-group">
-				<span class="ctrl-label">3D LAYERS</span>
-				<input
-					class="ctrl-slider"
-					type="range"
-					min="0"
-					max="1"
-					step="0.05"
-					bind:value={explodeDepth}
-					aria-label="3D layer separation depth"
-				/>
-				<span class="ctrl-readout">{Math.round(explodeDepth * 100)}%</span>
-			</div>
-
-			<button type="button" class="ctrl-reset-btn" onclick={resetStage}>RESET</button>
 		</div>
 	</div>
 
-	<!-- Right Column: Viewport Switcher + Telemetry + Clean Contact Sheet -->
+	<!-- Right Column: Minimal Switcher + Image-Only Contact Sheet + Vertical Faders -->
 	<div class="digital-side-panel">
 		<div class="digital-toolbar">
 			<span class="digital-counter">
@@ -308,7 +268,6 @@
 			</div>
 		</div>
 
-		<!-- Viewport Morph Switcher -->
 		<div class="viewport-switch" role="group" aria-label="Device Viewport Mode">
 			<button
 				type="button"
@@ -326,17 +285,6 @@
 			</button>
 		</div>
 
-		<!-- Active Project Telemetry -->
-		<div class="telemetry-card">
-			<div class="telemetry-top">
-				<span class="telemetry-tag">{activeItem.tag}</span>
-				<span class="telemetry-stack">{activeItem.stack}</span>
-			</div>
-			<h3 class="telemetry-title">{activeItem.title}</h3>
-			<div class="telemetry-metric">{activeItem.metric}</div>
-		</div>
-
-		<!-- Clean Visual Contact Sheet -->
 		<div class="digital-thumbs-grid">
 			{#each EXPERIENCES as item, idx}
 				<button
@@ -380,9 +328,10 @@
 	.digital-stage {
 		position: relative;
 		width: 100%;
-		height: 580px;
-		border: 2px solid rgba(255, 250, 244, 0.22);
-		overflow: hidden;
+		height: 540px;
+		border: none;
+		background: transparent;
+		overflow: visible;
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -390,26 +339,15 @@
 		cursor: grab;
 		user-select: none;
 		touch-action: none;
-		transition: background-color 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 	}
 
 	.digital-stage.is-dragging {
 		cursor: grabbing;
 	}
 
-	.stage-bg-grid {
-		position: absolute;
-		inset: 0;
-		background-image:
-			linear-gradient(rgba(255, 250, 244, 0.05) 1px, transparent 1px),
-			linear-gradient(90deg, rgba(255, 250, 244, 0.05) 1px, transparent 1px);
-		background-size: 36px 36px;
-		pointer-events: none;
-	}
-
 	.device-rig {
 		position: relative;
-		width: min(82%, 590px);
+		width: min(88%, 620px);
 		aspect-ratio: 16 / 10;
 		transform-style: preserve-3d;
 		transition:
@@ -419,102 +357,31 @@
 	}
 
 	.device-rig.is-mobile {
-		width: min(52%, 250px);
+		width: min(54%, 260px);
 		aspect-ratio: 9 / 16.5;
 	}
 
-	/* Layer 0: Blueprint */
+	/* Layer 0: Subtle Blueprint Backplane */
 	.layer-blueprint {
 		position: absolute;
-		inset: -14px;
-		border: 1.5px dashed rgba(255, 250, 244, 0.28);
-		background: rgba(10, 10, 10, 0.35);
+		inset: -12px;
+		border: 1px dashed rgba(83, 117, 209, 0.45);
+		background: rgba(83, 117, 209, 0.06);
 		pointer-events: none;
-		display: flex;
-		padding: 10px;
 	}
 
-	.blueprint-cols {
-		display: flex;
-		gap: 8px;
-		width: 100%;
-		height: 100%;
-	}
-
-	.bp-col {
-		flex: 1;
-		border-left: 1px solid rgba(255, 250, 244, 0.08);
-		border-right: 1px solid rgba(255, 250, 244, 0.08);
-		background: rgba(255, 250, 244, 0.02);
-	}
-
-	.bp-tag {
-		position: absolute;
-		top: -22px;
-		left: 0;
-		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-		font-size: 0.62rem;
-		font-weight: 700;
-		letter-spacing: 0.12em;
-		color: rgba(255, 250, 244, 0.55);
-	}
-
-	/* Layer 1: Device Frame */
+	/* Layer 1: Clean Frame */
 	.layer-device-frame {
 		position: relative;
 		width: 100%;
 		height: 100%;
 		background: #141414;
-		border: 2px solid #fffaf4;
-		box-shadow: 0 28px 60px rgba(0, 0, 0, 0.55);
+		border: none;
+		box-shadow: 0 28px 60px rgba(0, 0, 0, 0.32);
 		display: flex;
 		flex-direction: column;
 		overflow: hidden;
 		transform: translateZ(0px);
-	}
-
-	.frame-chrome {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.65rem;
-		padding: 0.5rem 0.75rem;
-		background: #1b1b1b;
-		border-bottom: 1.5px solid rgba(255, 250, 244, 0.2);
-		flex-shrink: 0;
-	}
-
-	.chrome-dots {
-		display: flex;
-		gap: 0.32rem;
-	}
-
-	.chrome-dots span {
-		width: 7px;
-		height: 7px;
-		background: rgba(255, 250, 244, 0.45);
-	}
-
-	.chrome-url {
-		flex: 1;
-		min-width: 0;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-		font-size: 0.68rem;
-		color: rgba(255, 250, 244, 0.78);
-		letter-spacing: 0.04em;
-	}
-
-	.chrome-mode {
-		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-		font-size: 0.6rem;
-		font-weight: 800;
-		letter-spacing: 0.1em;
-		padding: 0.15rem 0.4rem;
-		background: var(--stage-accent, #fdd803);
-		color: #111;
 	}
 
 	.frame-viewport {
@@ -539,185 +406,100 @@
 		pointer-events: none;
 	}
 
-	/* Layer 2: Floating UI Tokens */
-	.layer-floating-ui {
-		position: absolute;
-		inset: 0;
-		pointer-events: none;
-	}
-
-	.float-pill {
-		position: absolute;
-		top: -14px;
-		left: -18px;
-		display: inline-flex;
-		align-items: center;
-		gap: 0.45rem;
-		padding: 0.4rem 0.7rem;
-		background: #141414;
-		border: 1.5px solid #fffaf4;
-		color: #fffaf4;
-		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-		font-size: 0.64rem;
-		font-weight: 800;
-		letter-spacing: 0.1em;
-		box-shadow: 6px 6px 0 var(--stage-accent, #fdd803);
-	}
-
-	.pulse-dot {
-		width: 7px;
-		height: 7px;
-		background: var(--stage-accent, #fdd803);
-		border-radius: 50%;
-	}
-
-	.float-card {
-		position: absolute;
-		bottom: -16px;
-		right: -18px;
-		display: flex;
-		flex-direction: column;
-		gap: 0.15rem;
-		padding: 0.55rem 0.8rem;
-		background: var(--stage-accent, #fdd803);
-		color: #111;
-		border: 1.5px solid #111;
-		box-shadow: 6px 6px 0 #141414;
-	}
-
-	.float-label {
-		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-		font-size: 0.56rem;
-		font-weight: 800;
-		letter-spacing: 0.14em;
-		opacity: 0.75;
-	}
-
-	.float-value {
-		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-		font-size: 0.74rem;
-		font-weight: 900;
-		letter-spacing: 0.06em;
-	}
-
-	.stage-hint {
-		position: absolute;
-		bottom: 1rem;
-		right: 1rem;
-		z-index: 10;
-		padding: 0.3rem 0.65rem;
-		background: rgba(20, 20, 20, 0.85);
-		color: rgba(255, 250, 244, 0.75);
-		border: 1px solid rgba(255, 250, 244, 0.2);
-		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-		font-size: 0.66rem;
-		font-weight: 700;
-		letter-spacing: 0.1em;
-		pointer-events: none;
-	}
-
-	/* Control Bar */
+	/* Auto-Hiding Vertical Analogue Fader near 3D element */
 	.digital-control-bar {
+		position: absolute;
+		right: 0.75rem;
+		top: 50%;
+		transform: translateY(-50%);
+		z-index: 20;
 		display: flex;
-		flex-wrap: wrap;
 		align-items: center;
 		gap: 0.9rem;
-		padding: 0.8rem 1rem;
-		border: 2px solid rgba(255, 250, 244, 0.22);
-		border-top: none;
-		background: #141414;
+		padding: 0.5rem;
+		background: transparent;
+		color: inherit;
+		border: none;
+		opacity: 0;
+		pointer-events: none;
+		transition: opacity 0.28s ease;
 	}
 
-	.ctrl-group {
+	.digital-control-bar.is-visible {
+		opacity: 1;
+		pointer-events: auto;
+	}
+
+	.fader-unit {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.35rem;
+	}
+
+	.fader-slot {
+		position: relative;
+		width: 28px;
+		height: 76px;
 		display: flex;
 		align-items: center;
-		gap: 0.6rem;
-		flex: 1;
-		min-width: 190px;
+		justify-content: center;
 	}
 
-	.ctrl-divider {
-		width: 1px;
-		height: 22px;
-		background: rgba(255, 250, 244, 0.2);
+	.fader-input {
+		appearance: none;
+		width: 72px;
+		height: 4px;
+		transform: rotate(-90deg);
+		background: rgba(83, 117, 209, 0.35);
+		border-radius: 0;
+		outline: none;
+		cursor: ns-resize;
+	}
+
+	.fader-input::-webkit-slider-thumb {
+		appearance: none;
+		width: 12px;
+		height: 20px;
+		background: var(--service-accent, #4768c4);
+		border: 1.5px solid currentColor;
+		border-radius: 1px;
+		box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+		cursor: ns-resize;
+	}
+
+	.fader-input::-moz-range-thumb {
+		width: 12px;
+		height: 20px;
+		background: var(--service-accent, #4768c4);
+		border: 1.5px solid currentColor;
+		border-radius: 1px;
+		box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+		cursor: ns-resize;
 	}
 
 	.ctrl-label {
 		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-		font-size: 0.66rem;
+		font-size: 0.62rem;
 		font-weight: 800;
 		letter-spacing: 0.12em;
-		color: rgba(255, 250, 244, 0.65);
+		opacity: 0.65;
 		white-space: nowrap;
-	}
-
-	.ctrl-step-btn {
-		width: 26px;
-		height: 26px;
-		border: 1.5px solid rgba(255, 250, 244, 0.28);
-		background: transparent;
-		color: #fffaf4;
-		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-		font-size: 0.95rem;
-		font-weight: 800;
-		display: grid;
-		place-items: center;
-		cursor: pointer;
-		transition:
-			background-color 150ms ease,
-			color 150ms ease,
-			border-color 150ms ease;
-	}
-
-	.ctrl-step-btn:hover {
-		background: var(--service-accent, #5375d1);
-		color: var(--service-on-accent, #ffffff);
-		border-color: var(--service-accent, #5375d1);
-	}
-
-	.ctrl-slider {
-		flex: 1;
-		min-width: 70px;
-		accent-color: var(--service-accent, #5375d1);
-		cursor: pointer;
 	}
 
 	.ctrl-readout {
 		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-		font-size: 0.72rem;
+		font-size: 0.66rem;
 		font-weight: 800;
-		color: #fffaf4;
-		min-width: 3.1ch;
-		text-align: right;
-	}
-
-	.ctrl-reset-btn {
-		padding: 0.38rem 0.75rem;
-		border: 1.5px solid rgba(255, 250, 244, 0.28);
-		background: transparent;
-		color: #fffaf4;
-		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-		font-size: 0.68rem;
-		font-weight: 800;
-		letter-spacing: 0.1em;
-		cursor: pointer;
-		transition:
-			background-color 150ms ease,
-			color 150ms ease,
-			border-color 150ms ease;
-	}
-
-	.ctrl-reset-btn:hover {
-		background: #fffaf4;
-		color: #111;
-		border-color: #fffaf4;
+		opacity: 0.8;
+		text-align: center;
 	}
 
 	/* Right Column */
 	.digital-side-panel {
 		display: flex;
 		flex-direction: column;
-		gap: 1.25rem;
+		gap: 1rem;
 		min-width: 0;
 	}
 
@@ -725,8 +507,6 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		padding-bottom: 0.85rem;
-		border-bottom: 1.5px solid rgba(255, 250, 244, 0.16);
 	}
 
 	.digital-counter {
@@ -734,50 +514,50 @@
 		font-size: 0.82rem;
 		font-weight: 800;
 		letter-spacing: 0.14em;
-		color: rgba(255, 250, 244, 0.75);
+		opacity: 0.7;
 	}
 
 	.digital-nav {
 		display: flex;
-		gap: 0.5rem;
+		gap: 0.4rem;
 	}
 
 	.square-nav-btn {
-		width: 38px;
-		height: 38px;
-		border: 1.5px solid rgba(255, 250, 244, 0.35);
+		width: 34px;
+		height: 34px;
+		border: none;
 		background: transparent;
-		color: #fffaf4;
-		font-size: 1rem;
+		color: inherit;
+		opacity: 0.75;
+		font-size: 1.05rem;
 		font-weight: 700;
 		display: grid;
 		place-items: center;
 		cursor: pointer;
 		transition:
-			background-color 150ms ease,
-			color 150ms ease,
-			border-color 150ms ease;
+			opacity 150ms ease,
+			color 150ms ease;
 	}
 
 	.square-nav-btn:hover {
-		background: var(--service-accent, #5375d1);
-		color: var(--service-on-accent, #ffffff);
-		border-color: var(--service-accent, #5375d1);
+		opacity: 1;
+		color: var(--service-ink, #5375d1);
 	}
 
 	.viewport-switch {
 		display: grid;
 		grid-template-columns: 1fr 1fr;
-		border: 2px solid rgba(255, 250, 244, 0.25);
+		gap: 0.4rem;
 	}
 
 	.vp-btn {
-		padding: 0.65rem 1rem;
+		padding: 0.55rem 0.9rem;
 		border: none;
-		background: #141414;
-		color: rgba(255, 250, 244, 0.65);
+		background: rgba(83, 117, 209, 0.12);
+		color: inherit;
+		opacity: 0.7;
 		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-		font-size: 0.75rem;
+		font-size: 0.72rem;
 		font-weight: 800;
 		letter-spacing: 0.14em;
 		cursor: pointer;
@@ -786,93 +566,38 @@
 			color 150ms ease;
 	}
 
-	.vp-btn + .vp-btn {
-		border-left: 2px solid rgba(255, 250, 244, 0.25);
-	}
-
 	.vp-btn.is-active {
 		background: var(--service-accent, #5375d1);
 		color: var(--service-on-accent, #ffffff);
-	}
-
-	.telemetry-card {
-		padding: 1rem 1.15rem;
-		border: 2px solid rgba(255, 250, 244, 0.22);
-		background: linear-gradient(
-			180deg,
-			var(--service-tint-dark, rgba(83, 117, 209, 0.14)) 0%,
-			#141414 100%
-		);
-		display: flex;
-		flex-direction: column;
-		gap: 0.45rem;
-	}
-
-	.telemetry-top {
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		gap: 0.5rem;
-		flex-wrap: wrap;
-	}
-
-	.telemetry-tag {
-		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-		font-size: 0.66rem;
-		font-weight: 800;
-		letter-spacing: 0.12em;
-		color: var(--service-ink-dark, #7d9bf0);
-	}
-
-	.telemetry-stack {
-		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-		font-size: 0.64rem;
-		font-weight: 700;
-		letter-spacing: 0.08em;
-		color: rgba(255, 250, 244, 0.55);
-	}
-
-	.telemetry-title {
-		margin: 0.1rem 0 0;
-		font-size: 1.35rem;
-		font-weight: 900;
-		letter-spacing: 0.02em;
-		color: #fffaf4;
-	}
-
-	.telemetry-metric {
-		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-		font-size: 0.74rem;
-		font-weight: 700;
-		letter-spacing: 0.1em;
-		color: rgba(255, 250, 244, 0.78);
+		opacity: 1;
 	}
 
 	.digital-thumbs-grid {
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 0.9rem;
+		gap: 0.75rem;
 	}
 
 	.digital-thumb-card {
 		padding: 0;
-		border: 2px solid rgba(255, 250, 244, 0.2);
-		background: #141414;
+		border: none;
+		background: transparent;
+		opacity: 0.58;
 		cursor: pointer;
 		overflow: hidden;
 		transition:
-			border-color 150ms ease,
+			opacity 150ms ease,
 			transform 150ms ease;
 	}
 
 	.digital-thumb-card:hover {
-		border-color: rgba(255, 250, 244, 0.6);
-		transform: translateY(-2px);
+		opacity: 0.9;
 	}
 
 	.digital-thumb-card.is-selected {
-		border-color: var(--service-accent, #5375d1);
-		box-shadow: 0 0 0 1px var(--service-accent, #5375d1);
+		opacity: 1;
+		outline: 2px solid var(--service-accent, #5375d1);
+		outline-offset: -2px;
 	}
 
 	.thumb-preview {
@@ -899,10 +624,6 @@
 
 		.device-rig.is-mobile {
 			width: 58%;
-		}
-
-		.ctrl-divider {
-			display: none;
 		}
 	}
 </style>

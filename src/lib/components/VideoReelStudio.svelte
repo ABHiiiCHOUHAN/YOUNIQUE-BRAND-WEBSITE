@@ -133,93 +133,75 @@
 </script>
 
 <section class="reel-studio-section" aria-label="Curated Cuts & Reels">
-	<!-- Section Header matching Branding's VISUAL SYSTEMS -->
-	<div class="reel-header">
-		<h2 class="reel-heading">CURATED CUTS &amp; REELS</h2>
-		<p class="reel-lead">
-			Rhythmic pacing, frame-accurate transitions, and color-graded verticals built for retention.
-		</p>
-	</div>
-
-	<!-- Split-Pane Stage matching Print's side-by-side viewer -->
 	<div class="reel-split-grid">
-		<!-- Left Column: Active 9:16 Reel Stage + 1px Control Bar -->
+		<!-- Left Column: Active 9:16 Reel -->
 		<div class="reel-left-col">
 			<div class="reel-stage-frame">
-				<div class="reel-viewport-box">
-					{#if activeYoutubeId}
-						{#key activeYoutubeId}
-							<iframe
-								src="https://www.youtube.com/embed/{activeYoutubeId}?rel=0&modestbranding=1&playsinline=1&loop=1&playlist={activeYoutubeId}"
-								title={activeItem.title || 'YouTube Reel'}
-								class="reel-video-el reel-iframe-el"
-								allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-								allowfullscreen
-							></iframe>
-						{/key}
-					{:else if activeInstagramId}
-						{#key activeInstagramId}
-							<iframe
-								src="https://www.instagram.com/reel/{activeInstagramId}/embed/"
-								title={activeItem.title || 'Instagram Reel'}
-								class="reel-video-el reel-iframe-el"
-								allowtransparency="true"
-								allowfullscreen
-							></iframe>
-						{/key}
-					{:else if hasRealVideo}
-						{#key activeItem.video}
-							<video
-								bind:this={videoEl}
-								src={activeItem.video}
-								muted={isMuted}
-								playsinline
-								loop
-								class="reel-video-el"
-								onloadedmetadata={() => {
-									if (videoEl && Number.isFinite(videoEl.duration)) {
-										realVideoDuration = Math.ceil(videoEl.duration);
-									}
-								}}
-								ontimeupdate={() => {
-									if (videoEl) currentSec = Math.floor(videoEl.currentTime);
-								}}
-							></video>
-						{/key}
-					{:else}
-						<div class="reel-placeholder-surface">
-							<span class="reel-placeholder-tag">
-								REEL PREVIEW / CUT #{String(selectedIndex + 1).padStart(2, '0')}
-							</span>
-							<span class="reel-placeholder-sub">VIDEO / 9:16</span>
-							{#if isPlaying}
-								<span class="reel-playing-indicator">PLAYING // {formatTime(currentSec)}</span>
-							{/if}
-						</div>
-					{/if}
-				</div>
+				{#if activeYoutubeId}
+					{#key activeYoutubeId}
+						<iframe
+							src="https://www.youtube.com/embed/{activeYoutubeId}?rel=0&modestbranding=1&playsinline=1&loop=1&playlist={activeYoutubeId}"
+							title={activeItem.title || 'YouTube Reel'}
+							class="reel-video-el reel-iframe-el"
+							allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+							allowfullscreen
+						></iframe>
+					{/key}
+				{:else if activeInstagramId}
+					{#key activeInstagramId}
+						<iframe
+							src="https://www.instagram.com/reel/{activeInstagramId}/embed/"
+							title={activeItem.title || 'Instagram Reel'}
+							class="reel-video-el reel-iframe-el"
+							allowtransparency="true"
+							allowfullscreen
+						></iframe>
+					{/key}
+				{:else if hasRealVideo}
+					{#key activeItem.video}
+						<video
+							bind:this={videoEl}
+							src={activeItem.video}
+							muted={isMuted}
+							playsinline
+							loop
+							class="reel-video-el"
+							onclick={togglePlay}
+							onloadedmetadata={() => {
+								if (videoEl && Number.isFinite(videoEl.duration)) {
+									realVideoDuration = Math.ceil(videoEl.duration);
+								}
+							}}
+							ontimeupdate={() => {
+								if (videoEl) currentSec = Math.floor(videoEl.currentTime);
+							}}
+						></video>
+					{/key}
+				{:else}
+					<div class="reel-placeholder-surface">
+						<span class="reel-placeholder-tag">#{String(selectedIndex + 1).padStart(2, '0')}</span>
+					</div>
+				{/if}
 
-				<!-- 1px-Divided Bottom Control Bar -->
+				<!-- Minimal Transport Controls -->
 				<div class="reel-control-bar">
 					{#if activeYoutubeId}
-						<span class="reel-timecode">YOUTUBE SHORT // 9:16</span>
 						<a
 							href={activeItem.url || `https://youtube.com/shorts/${activeYoutubeId}`}
 							target="_blank"
 							rel="noopener noreferrer"
 							class="reel-ctrl-btn reel-ctrl-link"
 						>
-							OPEN YOUTUBE ↗
+							YOUTUBE ↗
 						</a>
 					{:else if activeInstagramId}
-						<span class="reel-timecode">INSTAGRAM REEL // 9:16</span>
 						<a
 							href={activeItem.url || `https://www.instagram.com/reel/${activeInstagramId}/`}
 							target="_blank"
 							rel="noopener noreferrer"
 							class="reel-ctrl-btn reel-ctrl-link"
 						>
-							OPEN INSTAGRAM ↗
+							INSTAGRAM ↗
 						</a>
 					{:else}
 						<button
@@ -242,9 +224,7 @@
 							aria-label="Timeline scrubber"
 						/>
 
-						<span class="reel-timecode">
-							{formatTime(currentSec)} / {formatTime(activeDuration)}
-						</span>
+						<span class="reel-timecode">{formatTime(currentSec)}</span>
 
 						<button
 							type="button"
@@ -254,21 +234,12 @@
 						>
 							{isMuted ? 'MUTED' : 'AUDIO'}
 						</button>
-
-						<button
-							type="button"
-							class="reel-ctrl-btn"
-							onclick={resetReel}
-							aria-label="Reset reel playback"
-						>
-							RESET
-						</button>
 					{/if}
 				</div>
 			</div>
 		</div>
 
-		<!-- Right Column: Curated Cuts Index -->
+		<!-- Right Column: Clean Visual Reel Grid -->
 		<div class="reel-right-col">
 			<div class="reel-index-toolbar">
 				<span class="reel-counter">
@@ -296,7 +267,6 @@
 
 			<div class="reel-cards-grid">
 				{#each items as item, idx}
-					{@const dur = getDurationSec(idx)}
 					<button
 						type="button"
 						class="reel-card {selectedIndex === idx ? 'is-active' : ''}"
@@ -312,7 +282,7 @@
 									loading="lazy"
 								/>
 							{:else if getInstagramId(item)}
-								<span class="reel-thumb-tag">IG REEL / 9:16</span>
+								<span class="reel-thumb-tag">IG</span>
 							{:else if item.video}
 								<video
 									src={item.video}
@@ -322,15 +292,8 @@
 									class="reel-thumb-video"
 								></video>
 							{:else}
-								<span class="reel-thumb-tag">VIDEO / 9:16</span>
+								<span class="reel-thumb-tag">{String(idx + 1).padStart(2, '0')}</span>
 							{/if}
-						</div>
-						<div class="reel-card-footer">
-							<div class="reel-card-top-meta">
-								<span class="reel-card-num">CUT #{String(idx + 1).padStart(2, '0')}</span>
-								<span class="reel-card-dur">{formatShortDuration(dur)}</span>
-							</div>
-							<div class="reel-card-title">{(item.title || `CUT ${idx + 1}`).toUpperCase()}</div>
 						</div>
 					</button>
 				{/each}
@@ -341,55 +304,24 @@
 
 <style>
 	.reel-studio-section {
-		max-width: 1400px;
+		max-width: 1200px;
 		margin: 0 auto;
 		width: 100%;
 		padding: 0 2rem;
 	}
 
-	/* Header matching Branding's VISUAL SYSTEMS */
-	.reel-header {
-		display: flex;
-		justify-content: space-between;
-		align-items: flex-end;
-		flex-wrap: wrap;
-		gap: 1.5rem;
-		padding-bottom: 1.5rem;
-		border-bottom: 1px solid rgba(255, 250, 244, 0.22);
-		margin-bottom: 2.25rem;
-	}
-
-	.reel-heading {
-		margin: 0;
-		font-size: 1.2rem;
-		font-weight: 900;
-		letter-spacing: 0.2em;
-		color: #fffaf4;
-		opacity: 0.92;
-		text-transform: uppercase;
-	}
-
-	.reel-lead {
-		margin: 0;
-		max-width: 48ch;
-		font-size: 0.95rem;
-		line-height: 1.55;
-		font-weight: 500;
-		color: #fffaf4;
-		opacity: 0.78;
-	}
-
-	/* Split-Pane Stage */
 	.reel-split-grid {
 		display: grid;
-		grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-		gap: 2.25rem;
+		grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+		gap: 3rem;
 		align-items: start;
+		justify-content: center;
 	}
 
-	@media (max-width: 960px) {
+	@media (max-width: 900px) {
 		.reel-split-grid {
 			grid-template-columns: 1fr;
+			gap: 2rem;
 		}
 	}
 
@@ -401,113 +333,65 @@
 	}
 
 	.reel-stage-frame {
-		border: 1px solid rgba(255, 250, 244, 0.25);
-		border-radius: 0;
-		background: #141414;
+		width: min(100%, 340px);
+		margin: 0 auto;
 		display: flex;
 		flex-direction: column;
-	}
-
-	.reel-viewport-box {
-		width: 100%;
-		padding: 2rem;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		background: #161616;
+		gap: 0.75rem;
 	}
 
 	.reel-video-el,
 	.reel-placeholder-surface {
-		width: min(100%, 320px);
+		width: 100%;
 		aspect-ratio: 9 / 16;
-		border: 1px solid rgba(255, 250, 244, 0.25);
+		border: none;
 		border-radius: 0;
 		background: #111111;
 		display: block;
 		object-fit: cover;
+		cursor: pointer;
 	}
 
 	.reel-placeholder-surface {
-		background: repeating-linear-gradient(
-			-45deg,
-			rgba(255, 250, 244, 0.03),
-			rgba(255, 250, 244, 0.03) 10px,
-			transparent 10px,
-			transparent 20px
-		);
 		display: flex;
-		flex-direction: column;
 		align-items: center;
 		justify-content: center;
-		gap: 0.65rem;
-		padding: 1.5rem;
-		text-align: center;
 	}
 
 	.reel-placeholder-tag {
 		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-		font-size: 0.72rem;
+		font-size: 0.8rem;
 		font-weight: 800;
 		letter-spacing: 0.12em;
-		padding: 0.45rem 0.75rem;
-		border: 1px solid rgba(255, 250, 244, 0.35);
-		border-radius: 0;
-		color: var(--service-ink-dark, #6bdac9);
-		background: #1c1c1c;
+		color: var(--service-accent, #6bdac9);
 	}
 
-	.reel-placeholder-sub {
-		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-		font-size: 0.64rem;
-		font-weight: 700;
-		letter-spacing: 0.14em;
-		color: rgba(255, 250, 244, 0.55);
-	}
-
-	.reel-playing-indicator {
-		margin-top: 0.35rem;
-		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-		font-size: 0.66rem;
-		font-weight: 800;
-		letter-spacing: 0.12em;
-		color: var(--service-on-accent, #111111);
-		background: var(--service-accent, #6bdac9);
-		padding: 0.2rem 0.5rem;
-	}
-
-	/* 1px-Divided Bottom Control Bar */
 	.reel-control-bar {
 		display: flex;
 		align-items: center;
-		flex-wrap: wrap;
-		gap: 0.75rem;
-		padding: 0.75rem 1rem;
-		border-top: 1px solid rgba(255, 250, 244, 0.25);
-		background: #161616;
+		gap: 0.65rem;
+		padding: 0.25rem 0;
 	}
 
 	.reel-ctrl-btn {
-		padding: 0.35rem 0.65rem;
-		border: 1px solid rgba(255, 250, 244, 0.3);
-		border-radius: 0;
+		padding: 0.25rem 0.5rem;
+		border: none;
 		background: transparent;
-		color: #fffaf4;
+		color: inherit;
+		opacity: 0.75;
 		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-		font-size: 0.68rem;
+		font-size: 0.7rem;
 		font-weight: 800;
-		letter-spacing: 0.1em;
+		letter-spacing: 0.08em;
 		cursor: pointer;
 		transition:
-			background-color 150ms ease,
-			color 150ms ease,
-			border-color 150ms ease;
+			opacity 150ms ease,
+			color 150ms ease;
 	}
 
 	.reel-ctrl-btn:hover {
-		background: var(--service-accent, #6bdac9);
-		color: var(--service-on-accent, #111111);
-		border-color: var(--service-accent, #6bdac9);
+		opacity: 1;
+		color: var(--service-ink, #6bdac9);
 	}
 
 	.reel-ctrl-link {
@@ -516,16 +400,17 @@
 	}
 
 	.reel-iframe-el {
-		border: 1px solid rgba(255, 250, 244, 0.25);
+		border: none;
 		background: #000000;
 	}
 
 	.reel-scrubber {
 		flex: 1;
-		min-width: 90px;
+		min-width: 80px;
 		appearance: none;
-		height: 3px;
-		background: rgba(255, 250, 244, 0.24);
+		height: 2px;
+		background: currentColor;
+		opacity: 0.35;
 		border-radius: 0;
 		outline: none;
 		cursor: pointer;
@@ -533,19 +418,19 @@
 
 	.reel-scrubber::-webkit-slider-thumb {
 		appearance: none;
-		width: 12px;
-		height: 12px;
+		width: 10px;
+		height: 10px;
 		background: var(--service-accent, #6bdac9);
-		border: 1px solid #111111;
+		border: none;
 		border-radius: 0;
 		cursor: pointer;
 	}
 
 	.reel-scrubber::-moz-range-thumb {
-		width: 12px;
-		height: 12px;
+		width: 10px;
+		height: 10px;
 		background: var(--service-accent, #6bdac9);
-		border: 1px solid #111111;
+		border: none;
 		border-radius: 0;
 		cursor: pointer;
 	}
@@ -554,113 +439,99 @@
 		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 		font-size: 0.7rem;
 		font-weight: 700;
-		letter-spacing: 0.08em;
-		color: rgba(255, 250, 244, 0.78);
+		opacity: 0.65;
 		white-space: nowrap;
 	}
 
-	/* Right Column: Curated Cuts Index */
+	/* Right Column: Clean Visual Grid */
 	.reel-index-toolbar {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		padding-bottom: 0.85rem;
-		border-bottom: 1px solid rgba(255, 250, 244, 0.22);
-		margin-bottom: 1.15rem;
+		margin-bottom: 1rem;
 	}
 
 	.reel-counter {
 		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-		font-size: 0.85rem;
-		font-weight: 800;
+		font-size: 0.8rem;
+		font-weight: 700;
 		letter-spacing: 0.12em;
-		color: rgba(255, 250, 244, 0.78);
+		opacity: 0.65;
 	}
 
 	.reel-nav-group {
 		display: flex;
-		gap: 0.5rem;
+		gap: 0.4rem;
 	}
 
 	.reel-nav-btn {
-		width: 36px;
-		height: 36px;
-		border: 1px solid rgba(255, 250, 244, 0.3);
-		border-radius: 0;
+		width: 34px;
+		height: 34px;
+		border: none;
 		background: transparent;
-		color: #fffaf4;
-		font-size: 1rem;
+		color: inherit;
+		opacity: 0.7;
+		font-size: 1.05rem;
 		font-weight: 700;
 		display: grid;
 		place-items: center;
 		cursor: pointer;
 		transition:
-			background-color 150ms ease,
-			color 150ms ease,
-			border-color 150ms ease;
+			opacity 150ms ease,
+			color 150ms ease;
 	}
 
 	.reel-nav-btn:hover {
-		background: var(--service-accent, #6bdac9);
-		color: var(--service-on-accent, #111111);
-		border-color: var(--service-accent, #6bdac9);
+		opacity: 1;
+		color: var(--service-ink, #6bdac9);
 	}
 
 	.reel-cards-grid {
 		display: grid;
 		grid-template-columns: repeat(3, minmax(0, 1fr));
 		gap: 0.75rem;
-		max-height: 540px;
+		max-height: 560px;
 		overflow-y: auto;
-		padding-right: 0.25rem;
 	}
 
 	@media (max-width: 640px) {
 		.reel-cards-grid {
 			grid-template-columns: repeat(2, minmax(0, 1fr));
 		}
+		.reel-studio-section {
+			padding: 0 1.25rem;
+		}
 	}
 
 	.reel-card {
-		display: flex;
-		flex-direction: column;
 		padding: 0;
 		margin: 0;
-		border: 1px solid rgba(255, 250, 244, 0.2);
-		border-radius: 0;
-		background: #161616;
-		text-align: left;
+		border: none;
+		background: transparent;
+		opacity: 0.55;
 		cursor: pointer;
 		transition:
-			border-color 150ms ease,
-			background-color 150ms ease;
+			opacity 180ms ease,
+			transform 180ms ease;
 	}
 
 	.reel-card:hover {
-		border-color: rgba(255, 250, 244, 0.55);
-		background: rgba(255, 250, 244, 0.04);
+		opacity: 0.9;
 	}
 
 	.reel-card.is-active {
-		border-color: var(--service-accent, #6bdac9);
-		background: rgba(255, 250, 244, 0.05);
+		opacity: 1;
+		outline: 2px solid var(--service-accent, #6bdac9);
+		outline-offset: -2px;
 	}
 
 	.reel-card-thumb {
 		width: 100%;
-		aspect-ratio: 4 / 3;
-		border-bottom: 1px solid rgba(255, 250, 244, 0.2);
-		background: repeating-linear-gradient(
-			-45deg,
-			rgba(255, 250, 244, 0.03),
-			rgba(255, 250, 244, 0.03) 8px,
-			transparent 8px,
-			transparent 16px
-		);
+		aspect-ratio: 4 / 5;
+		background: rgba(128, 128, 128, 0.12);
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		padding: 0.5rem;
 		overflow: hidden;
 	}
 
@@ -674,59 +545,9 @@
 
 	.reel-thumb-tag {
 		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-		font-size: 0.6rem;
+		font-size: 0.75rem;
 		font-weight: 800;
 		letter-spacing: 0.1em;
-		padding: 0.25rem 0.45rem;
-		border: 1px solid rgba(255, 250, 244, 0.3);
-		border-radius: 0;
-		color: var(--service-ink-dark, #6bdac9);
-		background: #1c1c1c;
-	}
-
-	.reel-card-footer {
-		padding: 0.65rem 0.7rem;
-		display: flex;
-		flex-direction: column;
-		gap: 0.3rem;
-	}
-
-	.reel-card-top-meta {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.4rem;
-		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-		font-size: 0.62rem;
-		font-weight: 700;
-		letter-spacing: 0.08em;
-	}
-
-	.reel-card-num {
-		color: var(--service-ink-dark, #6bdac9);
-	}
-
-	.reel-card-dur {
-		color: rgba(255, 250, 244, 0.6);
-	}
-
-	.reel-card-title {
-		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-		font-size: 0.68rem;
-		font-weight: 800;
-		letter-spacing: 0.04em;
-		color: #fffaf4;
-		white-space: nowrap;
-		overflow: hidden;
-		text-overflow: ellipsis;
-	}
-
-	@media (max-width: 768px) {
-		.reel-studio-section {
-			padding: 0 1.25rem;
-		}
-		.reel-viewport-box {
-			padding: 1.25rem;
-		}
+		opacity: 0.65;
 	}
 </style>

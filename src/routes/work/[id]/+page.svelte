@@ -24,6 +24,64 @@
 	let selectedPrintIndex = $state(0);
 	let paperResetKey = $state(0);
 	let paperZoom = $state(1);
+	let paperPanX = $state(0);
+	let paperPanY = $state(0);
+	let isHandDragging = $state(false);
+	let handStretchX = $state(0);
+	let handStretchY = $state(0);
+	let handStartX = 0;
+	let handStartY = 0;
+	let handOriginPanX = 0;
+	let handOriginPanY = 0;
+	let printControlsVisible = $state(false);
+	let printControlsHovering = $state(false);
+	let printIdleTimer = null;
+
+	function wakePrintControls() {
+		printControlsVisible = true;
+		if (printIdleTimer) clearTimeout(printIdleTimer);
+		printIdleTimer = setTimeout(() => {
+			if (!printControlsHovering && !isHandDragging) {
+				printControlsVisible = false;
+			}
+		}, 1800);
+	}
+
+	function handleHandDown(e) {
+		e.stopPropagation();
+		wakePrintControls();
+		isHandDragging = true;
+		handStartX = e.clientX;
+		handStartY = e.clientY;
+		handOriginPanX = paperPanX;
+		handOriginPanY = paperPanY;
+		e.currentTarget?.setPointerCapture?.(e.pointerId);
+	}
+
+	function handleHandMove(e) {
+		if (!isHandDragging) return;
+		e.stopPropagation();
+		wakePrintControls();
+		const dx = e.clientX - handStartX;
+		const dy = e.clientY - handStartY;
+		const maxX = 200 * paperZoom;
+		const maxY = 270 * paperZoom;
+		paperPanX = Math.max(-maxX, Math.min(maxX, handOriginPanX + dx * 1.4));
+		paperPanY = Math.max(-maxY, Math.min(maxY, handOriginPanY + dy * 1.4));
+		// Elastic stretch clamped to +-7px for the hand icon
+		handStretchX = Math.max(-7, Math.min(7, dx * 0.14));
+		handStretchY = Math.max(-7, Math.min(7, dy * 0.14));
+	}
+
+	function handleHandUp(e) {
+		if (!isHandDragging) return;
+		e.stopPropagation();
+		isHandDragging = false;
+		handStretchX = 0;
+		handStretchY = 0;
+		e.currentTarget?.releasePointerCapture?.(e.pointerId);
+		wakePrintControls();
+	}
 
 	function selectPrint(idx) {
 		selectedPrintIndex = idx;
@@ -186,6 +244,9 @@
 			id="project-showcase"
 			class="slide slide--gallery"
 			class:is-branding={data.project.id === 1}
+			class:is-digital={data.project.id === 2}
+			class:is-video={data.project.id === 8}
+			class:is-print={data.project.id === 9}
 			class:is-packaging={data.project.id === 11}
 			style={data.project.id === 1 && domeBgColor ? `background-color: ${domeBgColor};` : ''}
 		>
@@ -317,9 +378,6 @@
 				<VideoReelStudio items={data.project.gallery || []} />
 			{:else if data.project.id === 2}
 				<!-- Interactive 3D Digital Experiences Studio -->
-				<div class="gallery-label-header">
-					<h2 class="sub-label">DIGITAL | EXPERIENCES</h2>
-				</div>
 				<DigitalStage />
 			{:else if data.project.id === 10}
 				<!-- Interactive 3D Studio Viewport with Texture Loupe -->
@@ -327,82 +385,112 @@
 			{:else if data.project.id === 9}
 				<!-- Interactive Paper Crumple Studio for Graphics & Print -->
 				<div class="paper-studio-container">
-					<!-- Left Column: Bigger Native-Zoomable Paper Visualizer + Smooth Zoom Controls -->
+					<!-- Left Column: Container-Free Paper Visualizer + Auto-Hiding Vertical Zoom Fader -->
 					<div class="paper-left-col">
-						{#key selectedPrintIndex}
-							<div class="paper-stage-wrapper">
-								<PaperCrumple
-									src={data.project.gallery[selectedPrintIndex]?.url || '/assets/work/graphics/1.jpg'}
-									alt={data.project.gallery[selectedPrintIndex]?.title || 'Print Art'}
-									width={400}
-									height={540}
-									sceneHeight={640}
-									zoom={paperZoom}
-									releaseBehavior="restore"
-									crumpleAmount={0.75}
-									crumpleDuration={0.65}
-									releaseDuration={0.55}
-									foldCount={9}
-									foldSharpness={0.7}
-									wrinkleDepth={0.7}
-									creaseStrength={0.22}
-									paperColor="#f4f0e8"
-									paperTexture={0.3}
-									draggable={true}
-									returnToOrigin={true}
-									lightIntensity={2.2}
-									shadowOpacity={0.22}
-									dragRotation={18}
-									seed={selectedPrintIndex * 13 + 7}
-									detail={56}
-									resetKey={paperResetKey}
-								/>
-
-								<div class="stage-hint">
-									<span>DRAG TO CRUMPLE</span>
-								</div>
+						<!-- svelte-ignore a11y_no_static_element_interactions -->
+						<div
+							class="paper-stage-wrapper"
+							onpointermove={wakePrintControls}
+							onpointerdown={wakePrintControls}
+						>
+							<div class="paper-pan-layer">
+								{#key selectedPrintIndex}
+									<PaperCrumple
+										src={data.project.gallery[selectedPrintIndex]?.url || '/assets/work/graphics/1.jpg'}
+										alt={data.project.gallery[selectedPrintIndex]?.title || 'Print Art'}
+										width={480}
+										height={640}
+										sceneHeight={640}
+										zoom={paperZoom}
+										panX={paperPanX}
+										panY={paperPanY}
+										releaseBehavior="restore"
+										crumpleAmount={0.75}
+										crumpleDuration={0.65}
+										releaseDuration={0.55}
+										foldCount={9}
+										foldSharpness={0.7}
+										wrinkleDepth={0.7}
+										creaseStrength={0.22}
+										paperColor="#f4f0e8"
+										paperTexture={0.3}
+										draggable={true}
+										returnToOrigin={true}
+										lightIntensity={2.2}
+										shadowOpacity={0.08}
+										dragRotation={18}
+										seed={selectedPrintIndex * 13 + 7}
+										detail={56}
+										resetKey={paperResetKey}
+									/>
+								{/key}
 							</div>
-						{/key}
 
-						<div class="paper-zoom-bar">
-							<label class="zoom-label" for="paper-zoom-slider">ZOOM</label>
-							<button
-								type="button"
-								class="zoom-step-btn"
-								onclick={() => stepPaperZoom(-0.15)}
-								aria-label="Zoom out"
-							>
-								-
-							</button>
-							<input
-								id="paper-zoom-slider"
-								class="zoom-slider"
-								type="range"
-								min="0.75"
-								max="1.85"
-								step="0.05"
-								bind:value={paperZoom}
-								aria-label="Zoom paper visualizer"
-							/>
-							<button
-								type="button"
-								class="zoom-step-btn"
-								onclick={() => stepPaperZoom(0.15)}
-								aria-label="Zoom in"
-							>
-								+
-							</button>
-							<span class="zoom-readout">{Math.round(paperZoom * 100)}%</span>
-							<button
-								type="button"
-								class="zoom-reset-btn"
-								onclick={() => {
-									paperZoom = 1;
-									paperResetKey += 1;
+							<div
+								class="print-fader-dock"
+								class:is-visible={printControlsVisible || printControlsHovering || isHandDragging}
+								onpointerdown={(e) => {
+									e.stopPropagation();
+									wakePrintControls();
+								}}
+								onpointerenter={() => {
+									printControlsHovering = true;
+									wakePrintControls();
+								}}
+								onpointerleave={() => {
+									printControlsHovering = false;
+									wakePrintControls();
 								}}
 							>
-								RESET
-							</button>
+								<span class="print-fader-readout">{Math.round(paperZoom * 100)}%</span>
+								<div class="print-fader-slot">
+									<input
+										id="paper-zoom-slider"
+										class="print-fader-input"
+										type="range"
+										min="0.75"
+										max="1.85"
+										step="0.05"
+										bind:value={paperZoom}
+										aria-label="Zoom paper visualizer"
+									/>
+								</div>
+								<span class="print-fader-label">ZOOM</span>
+
+								<!-- Stretchy Hand Pan Control -->
+								<button
+									type="button"
+									class="print-hand-btn"
+									class:is-dragging={isHandDragging}
+									aria-label="Drag print position (double-click to center)"
+									title="Drag to move print (double-click to center)"
+									onpointerdown={handleHandDown}
+									onpointermove={handleHandMove}
+									onpointerup={handleHandUp}
+									onpointercancel={handleHandUp}
+									ondblclick={() => {
+										paperPanX = 0;
+										paperPanY = 0;
+									}}
+								>
+									<svg
+										class="print-hand-icon"
+										viewBox="0 0 24 24"
+										fill="none"
+										stroke="currentColor"
+										stroke-width="2"
+										stroke-linecap="round"
+										stroke-linejoin="round"
+										style="transform: translate3d({handStretchX}px, {handStretchY}px, 0) scale({1 + Math.abs(handStretchX) * 0.035}, {1 + Math.abs(handStretchY) * 0.035});"
+										aria-hidden="true"
+									>
+										<path d="M18 11V6a2 2 0 0 0-4 0v4" />
+										<path d="M14 10V4a2 2 0 0 0-4 0v6" />
+										<path d="M10 10.5V5a2 2 0 0 0-4 0v9" />
+										<path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" />
+									</svg>
+								</button>
+							</div>
 						</div>
 					</div>
 
@@ -1036,8 +1124,54 @@
 		transition: background-color 0.65s cubic-bezier(0.22, 1, 0.36, 1);
 	}
 
+	.slide--gallery.is-branding,
+	.slide--gallery.is-digital,
+	.slide--gallery.is-video,
+	.slide--gallery.is-print {
+		background: var(--bg-light, #fffaf4);
+		color: var(--text-dark, #1c1c1c);
+	}
+
+	.slide--gallery.is-print {
+		padding-top: 0;
+		padding-bottom: 0;
+		background-color: #f3f9fc;
+		background-image: radial-gradient(rgba(18, 109, 148, 0.22) 1px, transparent 1px);
+		background-size: 22px 22px;
+	}
+
+	.slide--gallery.is-digital {
+		background-color: #f4f7ff;
+		background-image:
+			linear-gradient(rgba(71, 104, 196, 0.14) 1px, transparent 1px),
+			linear-gradient(90deg, rgba(71, 104, 196, 0.14) 1px, transparent 1px);
+		background-size: 36px 36px;
+	}
+
 	.slide--gallery.is-branding {
 		padding-top: 0;
+	}
+
+	:global(.dark) .slide--gallery.is-branding,
+	:global(.dark) .slide--gallery.is-video {
+		background: #141418;
+		color: #fffaf4;
+	}
+
+	:global(.dark) .slide--gallery.is-print {
+		background-color: #0d161b;
+		background-image: radial-gradient(rgba(111, 193, 227, 0.2) 1px, transparent 1px);
+		background-size: 22px 22px;
+		color: #fffaf4;
+	}
+
+	:global(.dark) .slide--gallery.is-digital {
+		background-color: #0e1322;
+		background-image:
+			linear-gradient(rgba(83, 117, 209, 0.18) 1px, transparent 1px),
+			linear-gradient(90deg, rgba(83, 117, 209, 0.18) 1px, transparent 1px);
+		background-size: 36px 36px;
+		color: #fffaf4;
 	}
 
 	.slide--gallery.is-packaging {
@@ -1248,171 +1382,175 @@
 	.paper-stage-wrapper {
 		position: relative;
 		width: 100%;
-		border-radius: 0;
-		border: 2px solid rgba(255, 250, 244, 0.22);
-		background: #141414;
+		border: none;
+		background: transparent;
 		box-shadow: none;
 		overflow: hidden;
 	}
 
-	.zoom-step-btn {
-		width: 28px;
-		height: 28px;
-		border: 1.5px solid rgba(255, 250, 244, 0.28);
-		border-radius: 0;
+	.paper-pan-layer {
+		width: 100%;
+	}
+
+	.print-hand-btn {
+		margin-top: 0.35rem;
+		width: 34px;
+		height: 34px;
+		padding: 0;
+		border: none;
 		background: transparent;
-		color: #fffaf4;
-		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-		font-size: 0.95rem;
-		font-weight: 800;
+		color: inherit;
+		opacity: 0.78;
 		display: grid;
 		place-items: center;
-		cursor: pointer;
+		cursor: grab;
+		touch-action: none;
 		transition:
-			background-color 150ms ease,
-			color 150ms ease,
-			border-color 150ms ease;
+			opacity 150ms ease,
+			color 150ms ease;
 	}
 
-	.zoom-step-btn:hover {
-		background: var(--service-accent);
-		color: var(--service-on-accent);
-		border-color: var(--service-accent);
+	.print-hand-btn:hover {
+		opacity: 1;
+		color: var(--service-ink);
 	}
 
-	.stage-hint {
-		position: absolute;
-		bottom: 1rem;
-		right: 1rem;
-		z-index: 10;
-		padding: 0.3rem 0.65rem;
-		background: rgba(20, 20, 20, 0.85);
-		color: rgba(255, 250, 244, 0.7);
-		border: 1px solid rgba(255, 250, 244, 0.2);
-		border-radius: 0;
-		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-		font-size: 0.66rem;
-		font-weight: 700;
-		letter-spacing: 0.1em;
+	.print-hand-btn.is-dragging {
+		cursor: grabbing;
+		opacity: 1;
+		color: var(--service-ink);
+	}
+
+	.print-hand-icon {
+		width: 20px;
+		height: 20px;
+		transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
 		pointer-events: none;
 	}
 
-	.paper-zoom-bar {
+	.print-hand-btn.is-dragging .print-hand-icon {
+		transition: none;
+	}
+
+	.print-fader-dock {
+		position: absolute;
+		right: 0.75rem;
+		top: 50%;
+		transform: translateY(-50%);
+		z-index: 20;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.35rem;
+		padding: 0.5rem;
+		background: transparent;
+		color: inherit;
+		opacity: 0;
+		pointer-events: none;
+		transition: opacity 0.28s ease;
+	}
+
+	.print-fader-dock.is-visible {
+		opacity: 1;
+		pointer-events: auto;
+	}
+
+	.print-fader-slot {
+		position: relative;
+		width: 28px;
+		height: 76px;
 		display: flex;
 		align-items: center;
-		gap: 1rem;
-		padding: 0.8rem 1rem;
-		border: 2px solid rgba(255, 250, 244, 0.22);
-		border-top: none;
-		background: #161616;
+		justify-content: center;
 	}
 
-	.zoom-label,
-	.zoom-readout {
-		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-		font-size: 0.74rem;
-		font-weight: 800;
-		letter-spacing: 0.1em;
-		color: #fffaf4;
-		opacity: 0.8;
-		min-width: 3.2ch;
-	}
-
-	.zoom-slider {
-		flex: 1;
+	.print-fader-input {
 		appearance: none;
-		height: 3px;
-		background: rgba(255, 250, 244, 0.22);
+		width: 72px;
+		height: 4px;
+		transform: rotate(-90deg);
+		background: rgba(111, 193, 227, 0.35);
+		border-radius: 0;
 		outline: none;
-		cursor: pointer;
+		cursor: ns-resize;
 	}
 
-	.zoom-slider::-webkit-slider-thumb {
+	.print-fader-input::-webkit-slider-thumb {
 		appearance: none;
-		width: 14px;
-		height: 14px;
+		width: 12px;
+		height: 20px;
 		background: var(--service-accent);
-		border: 1.5px solid #111;
-		border-radius: 0;
-		cursor: pointer;
+		border: 1.5px solid currentColor;
+		border-radius: 1px;
+		box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+		cursor: ns-resize;
 	}
 
-	.zoom-slider::-moz-range-thumb {
-		width: 14px;
-		height: 14px;
+	.print-fader-input::-moz-range-thumb {
+		width: 12px;
+		height: 20px;
 		background: var(--service-accent);
-		border: 1.5px solid #111;
-		border-radius: 0;
-		cursor: pointer;
+		border: 1.5px solid currentColor;
+		border-radius: 1px;
+		box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+		cursor: ns-resize;
 	}
 
-	.zoom-reset-btn {
-		padding: 0.35rem 0.7rem;
-		border: 1.5px solid rgba(255, 250, 244, 0.3);
-		border-radius: 0;
-		background: transparent;
-		color: #fffaf4;
+	.print-fader-label {
 		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-		font-size: 0.7rem;
+		font-size: 0.62rem;
 		font-weight: 800;
-		letter-spacing: 0.08em;
-		cursor: pointer;
-		transition:
-			background-color 150ms ease,
-			color 150ms ease,
-			border-color 150ms ease;
+		letter-spacing: 0.12em;
+		opacity: 0.65;
 	}
 
-	.zoom-reset-btn:hover {
-		background: var(--service-accent);
-		color: var(--service-on-accent);
-		border-color: var(--service-accent);
+	.print-fader-readout {
+		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+		font-size: 0.66rem;
+		font-weight: 800;
+		opacity: 0.8;
 	}
 
 	.print-toolbar {
 		display: flex;
 		justify-content: space-between;
 		align-items: center;
-		padding-bottom: 0.85rem;
-		border-bottom: 2px solid rgba(255, 250, 244, 0.18);
 	}
 
 	.print-nav {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: 0.4rem;
 	}
 
 	.square-nav-btn {
-		width: 36px;
-		height: 36px;
-		border: 1.5px solid rgba(255, 250, 244, 0.28);
-		border-radius: 0;
+		width: 34px;
+		height: 34px;
+		border: none;
 		background: transparent;
-		color: #fffaf4;
-		font-size: 1rem;
+		color: inherit;
+		opacity: 0.75;
+		font-size: 1.05rem;
 		font-weight: 700;
 		display: grid;
 		place-items: center;
 		cursor: pointer;
 		transition:
-			background-color 150ms ease,
-			color 150ms ease,
-			border-color 150ms ease;
+			opacity 150ms ease,
+			color 150ms ease;
 	}
 
 	.square-nav-btn:hover {
-		background: var(--service-accent);
-		color: var(--service-on-accent);
-		border-color: var(--service-accent);
+		opacity: 1;
+		color: var(--service-ink);
 	}
 
 	.print-counter {
 		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-		font-size: 0.85rem;
+		font-size: 0.82rem;
 		font-weight: 800;
-		letter-spacing: 0.1em;
-		color: rgba(255, 250, 244, 0.75);
+		letter-spacing: 0.12em;
+		opacity: 0.7;
 	}
 
 	.print-thumbnails-grid {
@@ -1424,26 +1562,22 @@
 
 	.print-thumb-card {
 		background: transparent;
-		border: 2px solid rgba(255, 250, 244, 0.14);
-		border-radius: 0;
+		border: none;
 		padding: 0;
 		cursor: pointer;
-		opacity: 0.58;
+		opacity: 0.55;
 		overflow: hidden;
-		transition:
-			opacity 150ms ease,
-			border-color 150ms ease,
-			transform 150ms ease;
+		transition: opacity 150ms ease;
 	}
 
 	.print-thumb-card:hover {
-		opacity: 0.95;
-		border-color: rgba(255, 250, 244, 0.5);
+		opacity: 0.9;
 	}
 
 	.print-thumb-card.is-selected {
 		opacity: 1;
-		border-color: var(--service-accent);
+		outline: 2px solid var(--service-accent);
+		outline-offset: -2px;
 	}
 
 	.thumb-preview {
@@ -1527,10 +1661,16 @@
 		width: 100vw;
 		margin-left: calc(-50vw + 50%);
 		position: relative;
-		background: #1c1c1c;
+		background: var(--bg-light, #fffaf4);
+		color: var(--text-dark, #1c1c1c);
 		transition: background-color 0.65s cubic-bezier(0.22, 1, 0.36, 1);
 		padding-top: 3.5rem;
 		padding-bottom: 4rem;
+	}
+
+	:global(.dark) .logofolio-3d-wrap {
+		background: #141418;
+		color: #fffaf4;
 	}
 
 	.infinite-menu-embed {
@@ -1571,8 +1711,12 @@
 		flex-wrap: wrap;
 		gap: 1.5rem;
 		padding-bottom: 1.5rem;
-		border-bottom: 2px solid rgba(255, 250, 244, 0.22);
+		border-bottom: 2px solid rgba(28, 28, 28, 0.16);
 		margin-bottom: 2rem;
+	}
+
+	:global(.dark) .brand-pillar-header {
+		border-bottom-color: rgba(255, 250, 244, 0.22);
 	}
 
 	.brand-pillar-lead {
@@ -1581,24 +1725,36 @@
 		font-size: 0.95rem;
 		line-height: 1.55;
 		font-weight: 500;
-		color: #fffaf4;
+		color: var(--text-dark, #1c1c1c);
 		opacity: 0.78;
+	}
+
+	:global(.dark) .brand-pillar-lead {
+		color: #fffaf4;
 	}
 
 	.brand-pillar-grid {
 		display: grid;
 		grid-template-columns: repeat(3, 1fr);
-		border: 2px solid rgba(255, 250, 244, 0.25);
+		border: 2px solid rgba(28, 28, 28, 0.2);
 		border-radius: 0;
+	}
+
+	:global(.dark) .brand-pillar-grid {
+		border-color: rgba(255, 250, 244, 0.25);
 	}
 
 	.brand-pillar-card {
 		display: flex;
 		flex-direction: column;
-		border-right: 2px solid rgba(255, 250, 244, 0.25);
+		border-right: 2px solid rgba(28, 28, 28, 0.2);
 		border-radius: 0;
 		background: transparent;
 		transition: background-color 150ms cubic-bezier(0.2, 0, 0, 1);
+	}
+
+	:global(.dark) .brand-pillar-card {
+		border-right-color: rgba(255, 250, 244, 0.25);
 	}
 
 	.brand-pillar-card:last-child {
@@ -1606,16 +1762,20 @@
 	}
 
 	.brand-pillar-card:hover {
+		background: rgba(28, 28, 28, 0.03);
+	}
+
+	:global(.dark) .brand-pillar-card:hover {
 		background: rgba(255, 250, 244, 0.04);
 	}
 
 	.brand-placeholder-box {
 		aspect-ratio: 16 / 10;
-		border-bottom: 2px solid rgba(255, 250, 244, 0.25);
+		border-bottom: 2px solid rgba(28, 28, 28, 0.2);
 		background: repeating-linear-gradient(
 			-45deg,
-			rgba(255, 250, 244, 0.03),
-			rgba(255, 250, 244, 0.03) 10px,
+			rgba(28, 28, 28, 0.035),
+			rgba(28, 28, 28, 0.035) 10px,
 			transparent 10px,
 			transparent 20px
 		);
@@ -1625,15 +1785,32 @@
 		padding: 1.5rem;
 	}
 
+	:global(.dark) .brand-placeholder-box {
+		border-bottom-color: rgba(255, 250, 244, 0.25);
+		background: repeating-linear-gradient(
+			-45deg,
+			rgba(255, 250, 244, 0.03),
+			rgba(255, 250, 244, 0.03) 10px,
+			transparent 10px,
+			transparent 20px
+		);
+	}
+
 	.placeholder-tag {
 		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 		font-size: 0.72rem;
 		font-weight: 800;
 		letter-spacing: 0.12em;
 		padding: 0.45rem 0.75rem;
-		border: 1.5px solid rgba(255, 250, 244, 0.35);
+		border: 1.5px solid rgba(28, 28, 28, 0.3);
+		color: var(--text-dark, #1c1c1c);
+		background: var(--bg-light, #fffaf4);
+	}
+
+	:global(.dark) .placeholder-tag {
+		border-color: rgba(255, 250, 244, 0.35);
 		color: var(--service-ink-dark);
-		background: #1c1c1c;
+		background: #141418;
 	}
 
 	.brand-card-body {
@@ -1648,6 +1825,10 @@
 		font-size: 0.95rem;
 		font-weight: 900;
 		letter-spacing: 0.06em;
+		color: var(--text-dark, #1c1c1c);
+	}
+
+	:global(.dark) .brand-card-title {
 		color: #fffaf4;
 	}
 
@@ -1656,8 +1837,12 @@
 		font-size: 0.88rem;
 		line-height: 1.55;
 		font-weight: 500;
+		color: var(--text-dark, #1c1c1c);
+		opacity: 0.75;
+	}
+
+	:global(.dark) .brand-card-copy {
 		color: #fffaf4;
-		opacity: 0.72;
 	}
 
 	@media (max-width: 960px) {

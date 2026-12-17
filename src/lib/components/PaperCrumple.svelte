@@ -33,6 +33,8 @@
 		rotation = 0,
 		seed = 7,
 		detail = 64,
+		panX = 0,
+		panY = 0,
 		disabled = false,
 		resetKey = 0,
 		zoom = 1,
@@ -310,6 +312,7 @@
 	let resetFn = null;
 	let cancelFn = null;
 	let setZoomFn = null;
+	let setPanFn = null;
 
 	const shadowFilter = $derived(
 		shadow
@@ -575,6 +578,8 @@
 			const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 10000);
 			camera.zoom = clamp(finite(zoom, 1), 0.5, 2.5);
 			const zoomSpring = spring(camera.zoom);
+			const panXSpring = spring(finite(panX, 0));
+			const panYSpring = spring(finite(panY, 0));
 			const ambient = new THREE.HemisphereLight(0xffffff, 0xa4a0b0, 1.35);
 			scene.add(ambient);
 
@@ -769,6 +774,11 @@
 						) || moving;
 				const zoomMoving = advance(zoomSpring, dt, 0.22, reduceMotion);
 				moving = zoomMoving || moving;
+				const panXMoving = advance(panXSpring, dt, 0.18, reduceMotion);
+				const panYMoving = advance(panYSpring, dt, 0.18, reduceMotion);
+				moving = panXMoving || panYMoving || moving;
+				camera.position.x = -panXSpring.value / Math.max(0.5, camera.zoom);
+				camera.position.y = panYSpring.value / Math.max(0.5, camera.zoom);
 				if (Math.abs(camera.zoom - zoomSpring.value) > 0.0001) {
 					camera.zoom = zoomSpring.value;
 					camera.updateProjectionMatrix();
@@ -934,6 +944,11 @@
 			cancelFn = () => finish(true);
 			setZoomFn = (nextZoom) => {
 				zoomSpring.target = clamp(finite(nextZoom, 1), 0.5, 2.5);
+				wake();
+			};
+			setPanFn = (nx, ny) => {
+				panXSpring.target = finite(nx, 0);
+				panYSpring.target = finite(ny, 0);
 				wake();
 			};
 
@@ -1242,6 +1257,12 @@
 	$effect(() => {
 		if (setZoomFn) {
 			setZoomFn(zoom);
+		}
+	});
+
+	$effect(() => {
+		if (setPanFn) {
+			setPanFn(panX, panY);
 		}
 	});
 </script>
