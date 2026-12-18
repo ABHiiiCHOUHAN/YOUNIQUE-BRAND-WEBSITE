@@ -100,12 +100,6 @@
 
 <section id="reviews" class="reviews-wrap">
 	<div class="header-overlay">
-		<h2
-			class="title"
-			style="color: var(--color-5); opacity: 0.1; position: absolute; left: 0; top: 2rem; transform: rotate(-90deg); transform-origin: left top;"
-		>
-			FEEDBACK
-		</h2>
 		<h2 class="title">CLIENT VOICES</h2>
 	</div>
 

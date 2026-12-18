@@ -195,7 +195,11 @@
 										alt={activeItem.title || 'YouTube Reel'}
 										class="reel-yt-poster"
 									/>
-									<span class="reel-yt-play" aria-hidden="true">▶</span>
+									<span class="reel-yt-play" aria-hidden="true">
+										<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+											<path d="M8 5.5v13l11-6.5-11-6.5z" />
+										</svg>
+									</span>
 								</button>
 							{/if}
 						</div>
@@ -524,20 +528,29 @@
 	.reel-yt-play {
 		position: relative;
 		z-index: 2;
-		width: 56px;
-		height: 56px;
+		width: 58px;
+		height: 58px;
+		border-radius: 999px;
 		display: grid;
 		place-items: center;
-		background: var(--service-accent, #6bdac9);
-		color: var(--service-on-accent, #111111);
-		border: 2px solid #111111;
-		font-size: 1.15rem;
+		background: var(--color-1, #fdd803);
+		color: #111111;
+		border: 3px solid #111111;
+		box-shadow: 4px 4px 0 #111111;
 		padding-left: 3px;
-		transition: transform 150ms ease;
+		transition:
+			transform 140ms cubic-bezier(0.2, 0, 0, 1),
+			box-shadow 140ms cubic-bezier(0.2, 0, 0, 1);
 	}
 
 	.reel-yt-facade:hover .reel-yt-play {
-		transform: scale(1.06);
+		transform: translate(-2px, -2px);
+		box-shadow: 6px 6px 0 #111111;
+	}
+
+	.reel-yt-facade:active .reel-yt-play {
+		transform: translate(2px, 2px);
+		box-shadow: 1px 1px 0 #111111;
 	}
 
 	.reel-scrubber {

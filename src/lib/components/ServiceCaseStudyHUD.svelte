@@ -146,8 +146,8 @@
 				<div class="cs-right-cell">
 					{#if cs.type === 'video'}
 						<!-- 1. VIDEO EDITING: Live NLE Timeline & Jog-Wheel -->
-						<div class="nb-hud">
-							<div class="nb-hud-bar">
+						<div class="nb-hud--open">
+							<div class="open-meta-row">
 								<span class="nb-mono">NLE TIMELINE</span>
 								<span class="nb-mono-accent">{nleTimecode}</span>
 							</div>
@@ -897,16 +897,12 @@
 
 	.nle-tracks-wrap {
 		position: relative;
-		border: 1px solid var(--text-dark, #1c1c1c);
-		padding: 0.6rem;
+		border: none;
+		padding: 0.35rem 0;
 		display: flex;
 		flex-direction: column;
 		gap: 0.45rem;
 		overflow: hidden;
-	}
-
-	:global(.dark) .nle-tracks-wrap {
-		border-color: rgba(255, 250, 244, 0.2);
 	}
 
 	.nle-playhead {
@@ -968,26 +964,24 @@
 	.clip-seg {
 		display: flex;
 		align-items: center;
-		padding: 0 0.45rem;
+		padding: 0 0.55rem;
 		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 		font-size: 0.56rem;
 		font-weight: 800;
-		border: 1px solid rgba(28, 28, 28, 0.25);
-		background: rgba(28, 28, 28, 0.06);
+		border: none;
+		background: rgba(28, 28, 28, 0.07);
 		transition:
 			background-color 150ms ease,
 			color 150ms ease;
 	}
 
 	:global(.dark) .clip-seg {
-		border-color: rgba(255, 250, 244, 0.2);
-		background: rgba(255, 250, 244, 0.06);
+		background: rgba(255, 250, 244, 0.07);
 	}
 
 	.clip-seg.is-hot {
 		background: var(--service-accent);
 		color: var(--service-on-accent);
-		border-color: #111111;
 	}
 
 	.clip-36 {
@@ -1018,6 +1012,7 @@
 	.jog-wheel {
 		width: 28px;
 		height: 28px;
+		border-radius: 999px;
 		border: 2px solid var(--text-dark, #1c1c1c);
 		background: var(--service-accent);
 		position: relative;

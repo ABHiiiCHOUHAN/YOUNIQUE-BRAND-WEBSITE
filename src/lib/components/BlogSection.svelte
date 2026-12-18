@@ -132,7 +132,7 @@
 					<div class="post-wrapper stagger-item" style:animation-delay="{i * 0.15}s">
 						<article class="post">
 							{#if i < 2}
-								<div class="new-badge">NEW</div>
+								<div class="hot-badge">HOT</div>
 							{/if}
 							{#if post.image}
 								<div class="post-img-wrap" style:user-select="none">
@@ -315,8 +315,8 @@
 		box-shadow: 30px 30px 0px var(--color-3);
 	}
 
-	/* NEW HIGHLIGHT */
-	.new-badge {
+	/* HOT HIGHLIGHT */
+	.hot-badge {
 		position: absolute;
 		top: -14px;
 		left: 50%;
@@ -336,7 +336,7 @@
 		text-transform: uppercase;
 	}
 
-	:global(.dark) .new-badge {
+	:global(.dark) .hot-badge {
 		border-color: #000;
 		box-shadow: 4px 4px 0px #000;
 	}

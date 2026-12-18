@@ -650,21 +650,21 @@
 
 	/* Neo-brutalist dark mode */
 	:global(.dark) .btn {
-		border-color: var(--color-5);
-		box-shadow: 4px 4px 0px var(--color-5);
+		border-color: #000000;
+		box-shadow: 4px 4px 0px #000000;
 		color: #3d3d3d;
 	}
 	:global(.dark) .btn:active {
-		box-shadow: 0px 0px 0px var(--color-5) !important;
+		box-shadow: 0px 0px 0px #000000 !important;
 	}
 
 	:global(.dark) .btn--solid {
 		background: var(--color-1);
-		color: #3d3d3d; /* keep dark text for readability on bright color */
+		color: #141414;
 	}
 	:global(.dark) .btn--solid:hover,
 	:global(.dark) .btn--solid:focus-visible {
-		box-shadow: 8px 8px 0px var(--color-5);
+		box-shadow: 8px 8px 0px #000000;
 	}
 
 	:global(.dark) .btn--ghost {
@@ -673,7 +673,7 @@
 	}
 	:global(.dark) .btn--ghost:hover,
 	:global(.dark) .btn--ghost:focus-visible {
-		box-shadow: 8px 8px 0px var(--color-5);
+		box-shadow: 8px 8px 0px #000000;
 	}
 
 	/* Media queries */
