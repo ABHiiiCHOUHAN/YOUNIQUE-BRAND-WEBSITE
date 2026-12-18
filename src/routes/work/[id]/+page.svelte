@@ -18,7 +18,42 @@
 	let { data } = $props();
 	let showPage = $state(false);
 	let domeBgColor = $state(null);
+	let isDarkMode = $state(false);
 	let serviceTheme = $derived(getServiceTheme(data.project?.id));
+
+	function isLightColor(colorStr) {
+		if (!colorStr || typeof colorStr !== 'string') return false;
+		const s = colorStr.trim();
+		let r = 0,
+			g = 0,
+			b = 0;
+		if (s.startsWith('#')) {
+			const hex = s.slice(1);
+			if (hex.length === 3) {
+				r = parseInt(hex[0] + hex[0], 16);
+				g = parseInt(hex[1] + hex[1], 16);
+				b = parseInt(hex[2] + hex[2], 16);
+			} else if (hex.length >= 6) {
+				r = parseInt(hex.slice(0, 2), 16);
+				g = parseInt(hex.slice(2, 4), 16);
+				b = parseInt(hex.slice(4, 6), 16);
+			}
+		} else {
+			const m = s.match(/rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)/i);
+			if (!m) return false;
+			r = Number(m[1]);
+			g = Number(m[2]);
+			b = Number(m[3]);
+		}
+		const lin = (c) => {
+			const v = c / 255;
+			return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+		};
+		const luminance = 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+		return luminance > 0.179;
+	}
+
+	let isLightDomeBg = $derived(domeBgColor ? isLightColor(domeBgColor) : false);
 
 	// Paper Crumple (Graphics & Print - Project 9)
 	let selectedPrintIndex = $state(0);
@@ -95,6 +130,13 @@
 
 	onMount(() => {
 		showPage = true;
+		const syncTheme = () => {
+			isDarkMode = document.documentElement.classList.contains('dark');
+		};
+		syncTheme();
+		const observer = new MutationObserver(syncTheme);
+		observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+		return () => observer.disconnect();
 	});
 
 	let logos = $derived(
@@ -173,12 +215,17 @@
 			<div class="nb-intro-frame">
 				<div class="nb-top-grid">
 					<div class="nb-cell-left">
-						<h1 class="huge-title" aria-label={data.project.title.toUpperCase()}>
-							{#each data.project.id === 1 ? ['BRAND', 'IDENTITY'] : data.project.title.toUpperCase().split(' ') as line, li}
+						<h1
+							class="huge-title"
+							class:is-social-title={data.project.id === 7}
+							aria-label={data.project.title.toUpperCase()}
+						>
+							{#each data.project.id === 1 ? ['BRAND', 'IDENTITY'] : data.project.id === 9 ? ['GRAPHICS', '& PRINTS'] : data.project.title.toUpperCase().split(' ') as line, li}
 								<span class="title-line">
 									{#each line.split('') as ch, ci}
 										<span
 											class="title-frame-char tf-{((li * 3 + ci) % 4) + 1}"
+											class:is-space={ch === ' '}
 											style="--ti: {li * 5 + ci};"
 											data-char={ch}
 										>{ch}</span>
@@ -248,6 +295,9 @@
 			class:is-video={data.project.id === 8}
 			class:is-print={data.project.id === 9}
 			class:is-packaging={data.project.id === 11}
+			class:is-social={data.project.id === 7}
+			class:dome-contrast-light={data.project.id === 1 && domeBgColor && isLightDomeBg}
+			class:dome-contrast-dark={data.project.id === 1 && domeBgColor && !isLightDomeBg}
 			style={data.project.id === 1 && domeBgColor ? `background-color: ${domeBgColor};` : ''}
 		>
 			{#if data.project.id === 7}
@@ -255,7 +305,7 @@
 					<CircularGallery
 						items={data.project.gallery}
 						bend={3}
-						textColor="#FFFFFF"
+						textColor={isDarkMode ? '#fffaf4' : '#1c1c1c'}
 						borderRadius={0.02}
 					/>
 				</div>
@@ -589,6 +639,8 @@
 		{#if (data.project.stats || []).length > 0}
 			<section
 				class="slide slide--stats"
+				class:dome-contrast-light={data.project.id === 1 && domeBgColor && isLightDomeBg}
+				class:dome-contrast-dark={data.project.id === 1 && domeBgColor && !isLightDomeBg}
 				style={data.project.id === 1 && domeBgColor ? `background-color: ${domeBgColor};` : ''}
 			>
 				<div class="stats-grid">
@@ -651,7 +703,36 @@
 
 	@media (max-width: 768px) {
 		.slide--intro {
-			padding: 6.75rem 1.25rem 3rem;
+			padding: 5.5rem 1rem 2.5rem;
+		}
+		.back-row {
+			justify-content: flex-end;
+			margin-bottom: 0.75rem;
+		}
+		.back-row .keycap-top {
+			padding: 0.38rem 0.75rem;
+			gap: 0.45rem;
+			box-shadow:
+				inset 0 2px 0 rgba(255, 255, 255, 0.35),
+				0 3px 0 #111111,
+				3px 5px 0 rgba(17, 17, 17, 0.85);
+		}
+		.back-row .keycap-label {
+			font-size: 0.76rem;
+		}
+		.back-row .keycap-arrow-svg {
+			width: 14px;
+			height: 11px;
+		}
+		.nb-cell-left .huge-title.is-social-title {
+			flex-direction: row;
+			flex-wrap: wrap;
+			column-gap: 0.28em;
+			row-gap: 0.15em;
+			font-size: clamp(1.85rem, 8.2vw, 2.5rem);
+		}
+		.nb-cell-left .huge-title.is-social-title .title-line:nth-child(3) {
+			flex-basis: 100%;
 		}
 	}
 
@@ -709,6 +790,10 @@
 		display: inline-block;
 		color: transparent !important;
 		user-select: none;
+	}
+
+	.title-frame-char.is-space {
+		width: 0.28em;
 	}
 
 	.title-frame-char::before {
@@ -949,10 +1034,22 @@
 		.nb-cell-left {
 			border-right: none;
 			border-bottom: 2px solid var(--text-dark);
-			padding: 1.75rem;
+			padding: 1.25rem 1.1rem;
 		}
 		.nb-cell-right {
-			padding: 1.75rem;
+			padding: 1.25rem 1.1rem;
+			gap: 1.15rem;
+		}
+		.nb-headline {
+			font-size: 1.08rem;
+		}
+		.nb-sub {
+			font-size: 0.86rem;
+			line-height: 1.48;
+		}
+		.nb-action-tab {
+			padding: 0.6rem 1rem;
+			font-size: 0.75rem;
 		}
 		.nb-spec-strip {
 			grid-template-columns: repeat(2, 1fr);
@@ -965,16 +1062,32 @@
 		}
 	}
 
-	@media (max-width: 560px) {
+	@media (max-width: 640px) {
 		.nb-spec-strip {
-			grid-template-columns: 1fr;
+			grid-template-columns: minmax(0, 1.2fr) auto minmax(0, 1.2fr);
 		}
 		.nb-spec-cell {
-			border-right: none;
+			padding: 0.72rem 0.65rem;
+			font-size: 0.66rem;
+			letter-spacing: 0.05em;
+			border-right: 2px solid var(--text-dark);
 			border-bottom: 2px solid var(--text-dark);
+			justify-content: center;
+			text-align: center;
 		}
-		.nb-spec-cell:last-child {
+		.nb-spec-cell:nth-child(2n) {
+			border-right: 2px solid var(--text-dark);
+		}
+		.nb-spec-cell:nth-child(3) {
+			border-right: none;
+		}
+		.nb-spec-cell.nb-spec-accent {
+			grid-column: 1 / -1;
+			border-right: none;
 			border-bottom: none;
+			justify-content: flex-start;
+			text-align: left;
+			padding: 0.75rem 0.85rem;
 		}
 	}
 
@@ -1127,9 +1240,21 @@
 	.slide--gallery.is-branding,
 	.slide--gallery.is-digital,
 	.slide--gallery.is-video,
+	.slide--gallery.is-video {
+		background-color: var(--bg-light, #fffaf4);
+		background-image: radial-gradient(rgba(28, 28, 28, 0.036) 1px, transparent 1px);
+		background-size: 22px 22px;
+	}
+
 	.slide--gallery.is-print {
 		background: var(--bg-light, #fffaf4);
 		color: var(--text-dark, #1c1c1c);
+	}
+
+	.slide--gallery.is-video {
+		background-color: var(--bg-light, #fffaf4);
+		background-image: radial-gradient(rgba(28, 28, 28, 0.036) 1px, transparent 1px);
+		background-size: 22px 22px;
 	}
 
 	.slide--gallery.is-print {
@@ -1154,8 +1279,13 @@
 
 	:global(.dark) .slide--gallery.is-branding,
 	:global(.dark) .slide--gallery.is-video {
-		background: #141418;
+		background-color: #141418;
 		color: #fffaf4;
+	}
+
+	:global(.dark) .slide--gallery.is-video {
+		background-image: radial-gradient(rgba(255, 250, 244, 0.036) 1px, transparent 1px);
+		background-size: 22px 22px;
 	}
 
 	:global(.dark) .slide--gallery.is-print {
@@ -1179,6 +1309,11 @@
 		overflow: hidden;
 	}
 
+	.slide--gallery.is-social {
+		background: var(--bg-light);
+		color: var(--text-dark);
+	}
+
 	.gallery-header {
 		display: flex;
 		justify-content: space-between;
@@ -1200,8 +1335,15 @@
 		height: 80vh;
 		margin-left: calc(-50vw + 50%);
 		position: relative;
-		overflow: hidden;
-		margin-top: -12rem;
+		overflow: visible;
+		margin-top: -4rem;
+	}
+
+	@media (max-width: 768px) {
+		.gallery-circular {
+			height: auto;
+			margin-top: 0;
+		}
 	}
 
 	.nav-btns {
@@ -2059,6 +2201,125 @@
 		letter-spacing: 0.2em;
 		color: #fffaf4;
 		opacity: 0.9;
+	}
+
+	.is-branding .sub-label {
+		color: var(--text-dark, #1c1c1c);
+	}
+
+	:global(.dark) .is-branding .sub-label {
+		color: #fffaf4;
+	}
+
+	/* Dynamic WCAG contrast overrides when Logofolio dome background color is active */
+	.dome-contrast-light .sub-label,
+	:global(.dark) .dome-contrast-light .sub-label {
+		color: #141414;
+		opacity: 0.95;
+	}
+
+	.dome-contrast-light .gallery-label-header,
+	:global(.dark) .dome-contrast-light .gallery-label-header,
+	.dome-contrast-light .brand-pillar-header,
+	:global(.dark) .dome-contrast-light .brand-pillar-header {
+		border-bottom-color: rgba(20, 20, 20, 0.22);
+	}
+
+	.dome-contrast-light .brand-pillar-lead,
+	:global(.dark) .dome-contrast-light .brand-pillar-lead {
+		color: #141414;
+		opacity: 0.88;
+	}
+
+	.dome-contrast-light .brand-pillar-grid,
+	:global(.dark) .dome-contrast-light .brand-pillar-grid {
+		border-color: rgba(20, 20, 20, 0.26);
+	}
+
+	.dome-contrast-light .brand-pillar-card,
+	:global(.dark) .dome-contrast-light .brand-pillar-card {
+		border-right-color: rgba(20, 20, 20, 0.26);
+		border-bottom-color: rgba(20, 20, 20, 0.26);
+	}
+
+	.dome-contrast-light .brand-pillar-card:hover,
+	:global(.dark) .dome-contrast-light .brand-pillar-card:hover {
+		background: rgba(20, 20, 20, 0.06);
+	}
+
+	.dome-contrast-light .brand-placeholder-box,
+	:global(.dark) .dome-contrast-light .brand-placeholder-box {
+		border-bottom-color: rgba(20, 20, 20, 0.26);
+		background: repeating-linear-gradient(
+			-45deg,
+			rgba(20, 20, 20, 0.06),
+			rgba(20, 20, 20, 0.06) 10px,
+			transparent 10px,
+			transparent 20px
+		);
+	}
+
+	.dome-contrast-light .brand-card-title,
+	:global(.dark) .dome-contrast-light .brand-card-title {
+		color: #141414;
+	}
+
+	.dome-contrast-light .brand-card-copy,
+	:global(.dark) .dome-contrast-light .brand-card-copy {
+		color: #141414;
+		opacity: 0.84;
+	}
+
+	.slide--stats.dome-contrast-light .stat-card .val,
+	.slide--stats.dome-contrast-light .stat-card .label {
+		color: #141414;
+	}
+
+	.dome-contrast-dark .sub-label {
+		color: #fffaf4;
+	}
+
+	.dome-contrast-dark .gallery-label-header,
+	.dome-contrast-dark .brand-pillar-header {
+		border-bottom-color: rgba(255, 250, 244, 0.22);
+	}
+
+	.dome-contrast-dark .brand-pillar-lead {
+		color: #fffaf4;
+		opacity: 0.88;
+	}
+
+	.dome-contrast-dark .brand-pillar-grid {
+		border-color: rgba(255, 250, 244, 0.26);
+	}
+
+	.dome-contrast-dark .brand-pillar-card {
+		border-right-color: rgba(255, 250, 244, 0.26);
+		border-bottom-color: rgba(255, 250, 244, 0.26);
+	}
+
+	.dome-contrast-dark .brand-pillar-card:hover {
+		background: rgba(255, 250, 244, 0.05);
+	}
+
+	.dome-contrast-dark .brand-placeholder-box {
+		border-bottom-color: rgba(255, 250, 244, 0.26);
+		background: repeating-linear-gradient(
+			-45deg,
+			rgba(255, 250, 244, 0.04),
+			rgba(255, 250, 244, 0.04) 10px,
+			transparent 10px,
+			transparent 20px
+		);
+	}
+
+	.dome-contrast-dark .brand-card-title {
+		color: #fffaf4;
+	}
+
+	.dome-contrast-dark .brand-card-copy {
+		color: #fffaf4;
+		opacity: 0.84;
 	}
 
 	.masonry-wrap {

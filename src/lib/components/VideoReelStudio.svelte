@@ -9,7 +9,34 @@
 	let currentSec = $state(0);
 	let realVideoDuration = $state(0);
 	let videoEl = $state(null);
+	let ytEmbedActive = $state(false);
 	let playTimer = null;
+	let controlsVisible = $state(false);
+	let controlsHovering = $state(false);
+	let hideTimer = null;
+
+	function wakeControls() {
+		controlsVisible = true;
+		if (hideTimer) clearTimeout(hideTimer);
+		hideTimer = setTimeout(() => {
+			if (!controlsHovering) controlsVisible = false;
+		}, 1800);
+	}
+
+	function handleThumbEnter(e) {
+		const vid = e.currentTarget.querySelector('video');
+		if (vid) {
+			vid.play().catch(() => {});
+		}
+	}
+
+	function handleThumbLeave(e) {
+		const vid = e.currentTarget.querySelector('video');
+		if (vid) {
+			vid.pause();
+			vid.currentTime = 0;
+		}
+	}
 
 	function getDurationSec(idx) {
 		return 25 + ((idx * 7) % 35);
@@ -70,6 +97,7 @@
 		currentSec = 0;
 		realVideoDuration = 0;
 		isPlaying = false;
+		ytEmbedActive = false;
 		stopSimTimer();
 		if (videoEl) {
 			videoEl.pause();
@@ -129,33 +157,64 @@
 
 	onDestroy(() => {
 		stopSimTimer();
+		if (hideTimer) clearTimeout(hideTimer);
 	});
 </script>
 
-<section class="reel-studio-section" aria-label="Curated Cuts & Reels">
+<!-- svelte-ignore a11y_no_static_element_interactions -->
+<section
+	class="reel-studio-section"
+	aria-label="Curated Cuts & Reels"
+	onpointermove={wakeControls}
+	onpointerdown={wakeControls}
+>
 	<div class="reel-split-grid">
 		<!-- Left Column: Active 9:16 Reel -->
 		<div class="reel-left-col">
 			<div class="reel-stage-frame">
 				{#if activeYoutubeId}
 					{#key activeYoutubeId}
-						<iframe
-							src="https://www.youtube.com/embed/{activeYoutubeId}?rel=0&modestbranding=1&playsinline=1&loop=1&playlist={activeYoutubeId}"
-							title={activeItem.title || 'YouTube Reel'}
-							class="reel-video-el reel-iframe-el"
-							allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-							allowfullscreen
-						></iframe>
+						<div class="reel-embed-box">
+							{#if ytEmbedActive}
+								<iframe
+									src="https://www.youtube.com/embed/{activeYoutubeId}?autoplay=1&rel=0&modestbranding=1&playsinline=1&loop=1&playlist={activeYoutubeId}"
+									title={activeItem.title || 'YouTube Reel'}
+									width="100%"
+									height="100%"
+									class="reel-iframe-el"
+									allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+									allowfullscreen
+								></iframe>
+							{:else}
+								<button
+									type="button"
+									class="reel-yt-facade"
+									onclick={() => (ytEmbedActive = true)}
+									aria-label="Play {activeItem.title || 'YouTube Reel'}"
+								>
+									<img
+										src="https://img.youtube.com/vi/{activeYoutubeId}/hqdefault.jpg"
+										alt={activeItem.title || 'YouTube Reel'}
+										class="reel-yt-poster"
+									/>
+									<span class="reel-yt-play" aria-hidden="true">▶</span>
+								</button>
+							{/if}
+						</div>
 					{/key}
 				{:else if activeInstagramId}
 					{#key activeInstagramId}
-						<iframe
-							src="https://www.instagram.com/reel/{activeInstagramId}/embed/"
-							title={activeItem.title || 'Instagram Reel'}
-							class="reel-video-el reel-iframe-el"
-							allowtransparency="true"
-							allowfullscreen
-						></iframe>
+						<div class="reel-embed-box">
+							<iframe
+								src="https://www.instagram.com/reel/{activeInstagramId}/embed/"
+								title={activeItem.title || 'Instagram Reel'}
+								width="100%"
+								height="100%"
+								class="reel-iframe-el"
+								allowtransparency="true"
+								allowfullscreen
+							></iframe>
+						</div>
 					{/key}
 				{:else if hasRealVideo}
 					{#key activeItem.video}
@@ -183,8 +242,19 @@
 					</div>
 				{/if}
 
-				<!-- Minimal Transport Controls -->
-				<div class="reel-control-bar">
+				<!-- Minimal Auto-Hiding Transport Controls -->
+				<div
+					class="reel-control-bar"
+					class:is-visible={controlsVisible || isPlaying}
+					onpointerenter={() => {
+						controlsHovering = true;
+						wakeControls();
+					}}
+					onpointerleave={() => {
+						controlsHovering = false;
+						wakeControls();
+					}}
+				>
 					{#if activeYoutubeId}
 						<a
 							href={activeItem.url || `https://youtube.com/shorts/${activeYoutubeId}`}
@@ -271,6 +341,8 @@
 						type="button"
 						class="reel-card {selectedIndex === idx ? 'is-active' : ''}"
 						onclick={() => selectCut(idx)}
+						onpointerenter={handleThumbEnter}
+						onpointerleave={handleThumbLeave}
 						aria-label="Select cut {idx + 1}: {item.title || 'Reel'}"
 					>
 						<div class="reel-card-thumb">
@@ -288,12 +360,14 @@
 									src={item.video}
 									preload="metadata"
 									muted
+									loop
 									playsinline
 									class="reel-thumb-video"
 								></video>
 							{:else}
 								<span class="reel-thumb-tag">{String(idx + 1).padStart(2, '0')}</span>
 							{/if}
+							<span class="reel-thumb-index">{String(idx + 1).padStart(2, '0')}</span>
 						</div>
 					</button>
 				{/each}
@@ -304,16 +378,16 @@
 
 <style>
 	.reel-studio-section {
-		max-width: 1200px;
+		max-width: 1440px;
 		margin: 0 auto;
 		width: 100%;
-		padding: 0 2rem;
+		padding: 0 2.5rem;
 	}
 
 	.reel-split-grid {
 		display: grid;
-		grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
-		gap: 3rem;
+		grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
+		gap: 4rem;
 		align-items: start;
 		justify-content: center;
 	}
@@ -371,6 +445,18 @@
 		align-items: center;
 		gap: 0.65rem;
 		padding: 0.25rem 0;
+		opacity: 0;
+		transform: translateY(4px);
+		pointer-events: none;
+		transition:
+			opacity 240ms ease,
+			transform 240ms ease;
+	}
+
+	.reel-control-bar.is-visible {
+		opacity: 1;
+		transform: translateY(0);
+		pointer-events: auto;
 	}
 
 	.reel-ctrl-btn {
@@ -399,9 +485,63 @@
 		text-decoration: none;
 	}
 
+	.reel-embed-box {
+		position: relative;
+		width: 100%;
+		aspect-ratio: 9 / 16;
+		background: #000000;
+		overflow: hidden;
+	}
+
 	.reel-iframe-el {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
 		border: none;
 		background: #000000;
+		display: block;
+	}
+
+	.reel-yt-facade {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		padding: 0;
+		border: none;
+		background: #000000;
+		cursor: pointer;
+		display: grid;
+		place-items: center;
+	}
+
+	.reel-yt-poster {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		display: block;
+	}
+
+	.reel-yt-play {
+		position: relative;
+		z-index: 2;
+		width: 56px;
+		height: 56px;
+		display: grid;
+		place-items: center;
+		background: var(--service-accent, #6bdac9);
+		color: var(--service-on-accent, #111111);
+		border: 2px solid #111111;
+		font-size: 1.15rem;
+		padding-left: 3px;
+		transition: transform 150ms ease;
+	}
+
+	.reel-yt-facade:hover .reel-yt-play {
+		transform: scale(1.06);
 	}
 
 	.reel-scrubber {
@@ -508,15 +648,14 @@
 		margin: 0;
 		border: none;
 		background: transparent;
-		opacity: 0.55;
+		opacity: 0.65;
 		cursor: pointer;
-		transition:
-			opacity 180ms ease,
-			transform 180ms ease;
+		overflow: hidden;
+		transition: opacity 150ms ease;
 	}
 
 	.reel-card:hover {
-		opacity: 0.9;
+		opacity: 0.95;
 	}
 
 	.reel-card.is-active {
@@ -526,9 +665,10 @@
 	}
 
 	.reel-card-thumb {
+		position: relative;
 		width: 100%;
-		aspect-ratio: 4 / 5;
-		background: rgba(128, 128, 128, 0.12);
+		aspect-ratio: 3 / 4;
+		background: #141414;
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -541,6 +681,32 @@
 		object-fit: cover;
 		display: block;
 		pointer-events: none;
+		transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+	}
+
+	.reel-card:hover .reel-thumb-video {
+		transform: scale(1.04);
+	}
+
+	.reel-thumb-index {
+		position: absolute;
+		top: 0.5rem;
+		left: 0.5rem;
+		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+		font-size: 0.68rem;
+		font-weight: 800;
+		letter-spacing: 0.1em;
+		color: #fffaf4;
+		background: rgba(20, 20, 20, 0.72);
+		padding: 0.15rem 0.35rem;
+		opacity: 0;
+		transition: opacity 150ms ease;
+		pointer-events: none;
+	}
+
+	.reel-card:hover .reel-thumb-index,
+	.reel-card.is-active .reel-thumb-index {
+		opacity: 1;
 	}
 
 	.reel-thumb-tag {

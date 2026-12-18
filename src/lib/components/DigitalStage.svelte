@@ -125,6 +125,9 @@
 
 	function handlePointerDown(e) {
 		wakeControls();
+		if (typeof window !== 'undefined' && window.innerWidth <= 768 && !e.target?.closest?.('.device-rig')) {
+			return;
+		}
 		isDragging = true;
 		startX = e.clientX;
 		startY = e.clientY;
@@ -212,6 +215,13 @@
 				onpointerdown={(e) => {
 					e.stopPropagation();
 					wakeControls();
+				}}
+				ontouchstart={(e) => {
+					e.stopPropagation();
+					wakeControls();
+				}}
+				ontouchmove={(e) => {
+					e.stopPropagation();
 				}}
 				onpointerenter={() => {
 					controlsHovering = true;
@@ -418,11 +428,16 @@
 		gap: 0.9rem;
 		padding: 0.5rem;
 		background: transparent;
-		color: inherit;
+		color: var(--text-dark, #1c1c1c);
 		border: none;
 		opacity: 0;
 		pointer-events: none;
+		touch-action: none;
 		transition: opacity 0.28s ease;
+	}
+
+	:global(.dark) .digital-control-bar {
+		color: #fffaf4;
 	}
 
 	.digital-control-bar.is-visible {
@@ -444,6 +459,7 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
+		touch-action: none;
 	}
 
 	.fader-input {
@@ -455,6 +471,7 @@
 		border-radius: 0;
 		outline: none;
 		cursor: ns-resize;
+		touch-action: none;
 	}
 
 	.fader-input::-webkit-slider-thumb {
@@ -553,9 +570,9 @@
 	.vp-btn {
 		padding: 0.55rem 0.9rem;
 		border: none;
-		background: rgba(83, 117, 209, 0.12);
-		color: inherit;
-		opacity: 0.7;
+		background: rgba(83, 117, 209, 0.14);
+		color: var(--text-dark, #1c1c1c);
+		opacity: 0.78;
 		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 		font-size: 0.72rem;
 		font-weight: 800;
@@ -564,6 +581,10 @@
 		transition:
 			background-color 150ms ease,
 			color 150ms ease;
+	}
+
+	:global(.dark) .vp-btn {
+		color: #fffaf4;
 	}
 
 	.vp-btn.is-active {
@@ -615,15 +636,19 @@
 
 	@media (max-width: 768px) {
 		.digital-stage {
-			height: 410px;
+			height: auto;
+			min-height: 290px;
+			padding: 1.5rem 0;
+			touch-action: pan-y;
 		}
 
 		.device-rig {
-			width: 86%;
+			width: 82%;
+			touch-action: none;
 		}
 
 		.device-rig.is-mobile {
-			width: 58%;
+			width: 54%;
 		}
 	}
 </style>

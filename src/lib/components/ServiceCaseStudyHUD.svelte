@@ -1392,22 +1392,54 @@
 
 	@media (max-width: 768px) {
 		.cs-section {
-			padding: 2.5rem 1.25rem;
+			padding: 2rem 1rem;
+		}
+		.cs-grid-frame {
+			gap: 1.15rem;
+		}
+		.cs-left {
+			gap: 0.65rem;
+		}
+		.cs-headline {
+			font-size: clamp(1.35rem, 6.2vw, 1.85rem);
+		}
+		.cs-impact-block {
+			padding: 0.2rem 0 0.2rem 0.75rem;
 		}
 		.social-matrix-grid,
-		.print-proof-grid,
-		.pkg-panels-row,
-		.brand-hud-grid {
-			grid-template-columns: 1fr;
+		.pkg-panels-row {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
+		.brand-hud-grid,
+		.print-proof-grid {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+		.social-cell {
+			min-height: 74px;
+			padding: 0.65rem 0.55rem;
+			gap: 0.55rem;
+		}
+		.social-cell-big {
+			font-size: 0.92rem;
 		}
 		.brand-type-cell,
-		.social-cell {
-			border-right: none;
-			border-bottom: 1px solid var(--text-dark, #1c1c1c);
+		.brand-mark-cell {
+			min-height: 88px;
+			padding: 0.75rem;
 		}
-		:global(.dark) .brand-type-cell,
-		:global(.dark) .social-cell {
-			border-bottom-color: rgba(255, 250, 244, 0.22);
+		.pkg-panel {
+			min-height: 72px;
+			padding: 0.55rem;
+		}
+		.cad-hud-viewport {
+			min-height: 135px;
+			padding: 0.75rem;
+		}
+		.nle-hud,
+		.fintech-hud,
+		.print-proof-grid,
+		.pkg-dieline-wrap {
+			padding: 0.75rem;
 		}
 	}
 

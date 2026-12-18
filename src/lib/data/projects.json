@@ -176,32 +176,56 @@
       {
         "type": "image",
         "url": "/assets/work/social/IMG_6068.jpg",
-        "title": "Campaign Launch"
+        "title": "Campaign Launch",
+        "brand": "THE ACCHA STUDIO",
+        "story": "A subcontinental design & visual storytelling studio needing a cohesive editorial grid that turned cultural craft into thumb-stopping carousels.",
+        "metrics": ["+340% REACH", "5.2K+ FOLLOWERS", "6.4% ENGAGEMENT"],
+        "impact": "Rebuilt their grid architecture with unified typography, pinned hero series, and serialized storytelling hooks that tripled organic saves."
       },
       {
         "type": "image",
         "url": "/assets/work/social/IMG_6069.PNG",
-        "title": "Social Feed"
+        "title": "Social Feed",
+        "brand": "URBAN BEAT RHYTHM",
+        "story": "An independent music & city-festival collective struggling to convert event announcements into sustained community hype between drops.",
+        "metrics": ["+280% REEL VIEWS", "18K SHARES", "3.1X TICKET CLICKS"],
+        "impact": "Introduced kinetic line-up reveals, artist spotlight templates, and countdown story loops that kept feeds active year-round."
       },
       {
         "type": "image",
         "url": "/assets/work/social/dasd.png",
-        "title": "Grid View"
+        "title": "Grid View",
+        "brand": "KALA CRAFT COLLECTIVE",
+        "story": "Artisan textile and heritage print makers whose high-craft physical work was getting lost in cluttered, inconsistent smartphone photos.",
+        "metrics": ["+410% PROFILE VISITS", "4.9% SAVE RATE", "2.4X DM INQUIRIES"],
+        "impact": "Crafted a tactile editorial grid system pairing macro texture shots with crisp bilingual typographic overlays."
       },
       {
         "type": "image",
         "url": "/assets/work/social/Gemini_Generated_Image_cz3fy9cz3fy9cz3f.png",
-        "title": "Engagement Stats"
+        "title": "Engagement Stats",
+        "brand": "SOLA BOTANICALS",
+        "story": "A clean skincare label launching into a saturated feed where static product shots failed to communicate ingredient potency.",
+        "metrics": ["+2.4M VIEWS", "18.4% ER", "42K+ NEW FOLLOWERS"],
+        "impact": "Engineered high-retention split-screen demos and rhythm-cut UGC hooks that lifted organic discovery across Reels and Explore."
       },
       {
         "type": "image",
         "url": "/assets/work/social/IMG_6068.jpg",
-        "title": "Viral Content"
+        "title": "Viral Content",
+        "brand": "AURA ROASTERY",
+        "story": "A specialty coffee roaster aiming to build daily ritual content and drive repeat online bean subscriptions from local cafe regulars.",
+        "metrics": ["+195% RETENTION", "12.8K SAVES", "2.8X LINK-IN-BIO CTR"],
+        "impact": "Built repeatable brew-guide carousels and origin mini-series that turned casual scrollers into loyal weekly subscribers."
       },
       {
         "type": "image",
         "url": "/assets/work/social/IMG_6069.PNG",
-        "title": "Brand Story"
+        "title": "Brand Story",
+        "brand": "MONO DESIGN WEEK",
+        "story": "An annual design festival needing a high-contrast social identity capable of unifying 40+ speaker announcements in one recognizable system.",
+        "metrics": ["+520% IMPRESSIONS", "9.2K ATTENDEES", "4.3X REPOST RATE"],
+        "impact": "Designed a modular brutalist post kit with instant speaker lockups and live highlight reels that sold out early-bird passes."
       }
     ],
     "challenge": "Low organic reach and forgettable static feeds prevented emerging consumer brands from converting passive scrollers into active communities.",
