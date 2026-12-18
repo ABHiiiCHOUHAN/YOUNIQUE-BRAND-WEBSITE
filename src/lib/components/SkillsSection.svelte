@@ -173,7 +173,7 @@
 	}
 
 	.stat-desc {
-		font-family: 'Space Grotesk', sans-serif;
+		font-family: var(--font-heading, 'Bricolage Grotesque', sans-serif);
 		font-size: 1.2rem;
 		font-weight: 800;
 		text-transform: uppercase;

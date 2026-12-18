@@ -432,7 +432,7 @@
 
 	.drift-focus-title {
 		color: #fffaf4;
-		font-family: var(--font-heading, 'Space Grotesk', system-ui, sans-serif);
+		font-family: var(--font-heading, 'Bricolage Grotesque', system-ui, sans-serif);
 		font-size: clamp(1rem, 2vw, 1.35rem);
 		font-weight: 800;
 		letter-spacing: 0.04em;

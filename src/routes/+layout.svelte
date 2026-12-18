@@ -176,7 +176,7 @@
 		{#if isAdminRoute}
 			<footer class="admin-minimal-footer">
 				<p class="admin-copy-text">
-					&copy; {new Date().getFullYear()} YOUNIQUE STUDIO // ALL RIGHTS RESERVED
+					&copy; {new Date().getFullYear()} YOUNIQUE STUDIO · ALL RIGHTS RESERVED
 				</p>
 			</footer>
 		{:else}
@@ -232,7 +232,7 @@
 
 					<div class="footer-bottom-bar">
 						<div class="copy-text">
-							&copy; {new Date().getFullYear()} YOUNIQUE STUDIO // ALL RIGHTS RESERVED
+							&copy; {new Date().getFullYear()} YOUNIQUE STUDIO · ALL RIGHTS RESERVED
 						</div>
 						<p class="ip-statement">
 							All client trademarks, logos, and brand assets showcased remain the intellectual property of their respective owners.
@@ -578,7 +578,7 @@
 	}
 
 	.footer-tagline {
-		font-family: 'Space Mono', monospace;
+		font-family: var(--font-heading);
 		font-size: 1.35rem;
 		font-weight: 700;
 		margin: 0;

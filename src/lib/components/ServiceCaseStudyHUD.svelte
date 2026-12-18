@@ -9,26 +9,39 @@
 	let inView = $state(false);
 	let reducedMotion = $state(false);
 
-	// 1. Brand Identity: clickable swatch state + type hover state
+	// 1. Brand Identity: variable font axis playground + circular ink tokens
 	const BRAND_SWATCHES = [
 		{ id: 'accent', label: 'ACCENT', bg: 'var(--service-accent)', fg: 'var(--service-on-accent)' },
 		{ id: 'ink', label: 'OBSIDIAN', bg: '#111113', fg: '#FFFAF4' },
 		{ id: 'paper', label: 'PAPER', bg: '#F4F2EC', fg: '#111113' },
-		{ id: 'graphite', label: 'GRAPHITE', bg: '#2A2A32', fg: '#FFFAF4' }
+		{ id: 'cobalt', label: 'COBALT', bg: '#3B5BDB', fg: '#FFFAF4' }
 	];
 	let activeSwatchIdx = $state(0);
-	let brandTypeStep = $state(0);
+	let brandWght = $state(750);
+	let brandWdth = $state(92);
 
-	// 2. Digital Experiences: bar matrix hover + DEPLOY toggle
+	function handleBrandMove(e) {
+		const rect = e.currentTarget.getBoundingClientRect();
+		if (!rect.width || !rect.height) return;
+		const nx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+		const ny = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+		brandWght = Math.round(200 + nx * 600);
+		brandWdth = Math.round(75 + (1 - ny) * 25);
+	}
+
+	// 2. Digital Experiences: Interactive Bezier signal curve + milestone nodes
 	const DIGITAL_BARS = [
-		{ label: 'Q1', val: '$8.2M', pct: 44 },
-		{ label: 'Q2', val: '$10.4M', pct: 58 },
-		{ label: 'Q3', val: '$9.6M', pct: 52 },
-		{ label: 'Q4', val: '$13.1M', pct: 80 },
-		{ label: 'NOW', val: '$14.8M', pct: 96 }
+		{ label: 'Q1', val: '$8.2M', x: 35, y: 92 },
+		{ label: 'Q2', val: '$10.4M', x: 118, y: 72 },
+		{ label: 'Q3', val: '$11.9M', x: 202, y: 58 },
+		{ label: 'Q4', val: '$13.4M', x: 284, y: 36 },
+		{ label: 'NOW', val: '$14.8M', x: 365, y: 18 }
 	];
 	let hoveredBarIdx = $state(4);
 	let deployedLive = $state(true);
+
+	// 3. Social Media: interactive floating orb index
+	let activeOrbIdx = $state(0);
 
 	// 4. Video Editing: Live NLE Timeline playhead + jog-wheel scrub
 	let playheadPct = $state(28);
@@ -110,7 +123,7 @@
 				<!-- Left 5 Columns: Ultra-tight Editorial Cell -->
 				<div class="cs-left-cell">
 					<div class="cs-meta-row">
-						<span class="cs-index-tag">{cs.caseCode} // {cs.client}</span>
+						<span class="cs-index-tag">{cs.client}</span>
 					</div>
 
 					<h3 class="cs-kinetic-title" aria-label={cs.title}>
@@ -135,7 +148,7 @@
 						<!-- 1. VIDEO EDITING: Live NLE Timeline & Jog-Wheel -->
 						<div class="nb-hud">
 							<div class="nb-hud-bar">
-								<span class="nb-mono">NLE TIMELINE // 60FPS</span>
+								<span class="nb-mono">NLE TIMELINE</span>
 								<span class="nb-mono-accent">{nleTimecode}</span>
 							</div>
 
@@ -202,88 +215,83 @@
 							</div>
 						</div>
 					{:else if cs.type === 'brand'}
-						<!-- 2. BRAND IDENTITY: Kinetic Type Specimen & Swatch Switcher -->
-						<div class="nb-hud">
-							<div class="brand-hud-grid">
-								<button
-									type="button"
-									class="brand-type-cell step-{brandTypeStep}"
-									onclick={() => (brandTypeStep = (brandTypeStep + 1) % 3)}
-									onmouseenter={() => (brandTypeStep = (brandTypeStep + 1) % 3)}
-									aria-label="Cycle display type weight and tracking"
-								>
-									<div class="crosshair ch-tl" aria-hidden="true"></div>
-									<div class="crosshair ch-br" aria-hidden="true"></div>
-									<span class="brand-aa-kinetic">Aa Bb</span>
-								</button>
-
-								<div
-									class="brand-mark-cell"
-									style="background: {BRAND_SWATCHES[activeSwatchIdx].bg}; color: {BRAND_SWATCHES[activeSwatchIdx].fg};"
-								>
-									<div class="brand-k-box">K.</div>
+						<!-- 2. BRAND IDENTITY: Open-Canvas Variable Font Playground & Ink Tokens -->
+						<!-- svelte-ignore a11y_no_static_element_interactions -->
+						<div class="nb-hud--open brand-open-stage" onpointermove={handleBrandMove}>
+							<div class="open-meta-row">
+								<span class="nb-mono">WGHT {brandWght} · WDTH {brandWdth}%</span>
+								<div class="brand-dots-row">
+									{#each BRAND_SWATCHES as sw, i}
+										<button
+											type="button"
+											class="brand-ink-dot {activeSwatchIdx === i ? 'is-selected' : ''}"
+											style="background: {sw.bg};"
+											onclick={() => (activeSwatchIdx = i)}
+											aria-label="Select {sw.label} ink"
+											title={sw.label}
+										></button>
+									{/each}
 								</div>
 							</div>
 
-							<div class="brand-swatch-strip">
-								{#each BRAND_SWATCHES as sw, i}
-									<button
-										type="button"
-										class="nb-swatch {activeSwatchIdx === i ? 'is-selected' : ''}"
-										style="background: {sw.bg}; color: {sw.fg};"
-										onclick={() => (activeSwatchIdx = i)}
-										aria-label="Select {sw.label} swatch"
-										title={sw.label}
-									></button>
-								{/each}
+							<div
+								class="brand-kinetic-word"
+								style="
+									font-variation-settings: 'wght' {brandWght}, 'wdth' {brandWdth};
+									color: {BRAND_SWATCHES[activeSwatchIdx].id === 'paper' ? 'var(--service-accent)' : BRAND_SWATCHES[activeSwatchIdx].bg === '#111113' ? 'inherit' : BRAND_SWATCHES[activeSwatchIdx].bg};
+								"
+							>
+								KINETIC.
 							</div>
 						</div>
 					{:else if cs.type === 'digital'}
-						<!-- 3. DIGITAL EXPERIENCES: Live Telemetry & Interactive Bar Matrix -->
-						<div class="nb-hud">
-							<div class="nb-hud-bar">
-								<span class="nb-mono">VELOCE</span>
+						<!-- 3. DIGITAL EXPERIENCES: Open-Canvas Interactive Signal Curve -->
+						<div class="nb-hud--open digital-open-stage">
+							<div class="open-meta-row">
+								<div class="digital-live-val">
+									<span class="digital-big-num">{DIGITAL_BARS[hoveredBarIdx].val}</span>
+									<span class="nb-mono">{DIGITAL_BARS[hoveredBarIdx].label}</span>
+								</div>
 								<button
 									type="button"
-									class="nb-deploy-toggle {deployedLive ? 'is-live' : ''}"
+									class="nb-pill-toggle {deployedLive ? 'is-live' : ''}"
 									onclick={() => (deployedLive = !deployedLive)}
 								>
-									<span class="status-sq" aria-hidden="true"></span>
+									<span class="status-dot" aria-hidden="true"></span>
 									{deployedLive ? 'LIVE ↗' : 'STAGED ↗'}
 								</button>
 							</div>
 
-							<div class="digital-matrix-body">
-								<div class="digital-readout-row">
-									<div class="digital-big-num">{DIGITAL_BARS[hoveredBarIdx].val}</div>
-									<div class="digital-quarter-tag">
-										{DIGITAL_BARS[hoveredBarIdx].label}
-									</div>
-								</div>
-
-								<div class="digital-bar-matrix">
-									{#each DIGITAL_BARS as bar, bi}
-										<button
-											type="button"
-											class="bar-col-btn {hoveredBarIdx === bi ? 'is-active' : ''}"
-											onmouseenter={() => (hoveredBarIdx = bi)}
-											onclick={() => (hoveredBarIdx = bi)}
-											aria-label="{bar.label}: {bar.val}"
-										>
-											<span class="bar-tooltip">{bar.val}</span>
-											<div class="bar-track">
-												<div class="bar-fill" style="height: {bar.pct}%;"></div>
-											</div>
-											<span class="bar-lbl">{bar.label}</span>
-										</button>
-									{/each}
-								</div>
-							</div>
+							<svg class="digital-curve-svg" viewBox="0 0 400 120" fill="none" aria-label="Revenue growth curve">
+								<path
+									class="digital-curve-area"
+									d="M 35 92 C 75 92, 85 72, 118 72 C 155 72, 165 58, 202 58 C 242 58, 248 36, 284 36 C 322 36, 330 18, 365 18 L 365 112 L 35 112 Z"
+								/>
+								<path
+									class="digital-curve-line {deployedLive ? 'is-flowing' : ''}"
+									d="M 35 92 C 75 92, 85 72, 118 72 C 155 72, 165 58, 202 58 C 242 58, 248 36, 284 36 C 322 36, 330 18, 365 18"
+								/>
+								{#each DIGITAL_BARS as node, bi}
+									<g
+										class="curve-node {hoveredBarIdx === bi ? 'is-active' : ''}"
+										role="button"
+										tabindex="0"
+										aria-label="{node.label}: {node.val}"
+										onmouseenter={() => (hoveredBarIdx = bi)}
+										onclick={() => (hoveredBarIdx = bi)}
+										onkeydown={(e) => e.key === 'Enter' && (hoveredBarIdx = bi)}
+									>
+										<circle cx={node.x} cy={node.y} r="14" class="curve-hit" />
+										<circle cx={node.x} cy={node.y} r={hoveredBarIdx === bi ? 6 : 4} class="curve-dot" />
+										<text x={node.x} y="114" text-anchor="middle" class="curve-lbl">{node.label}</text>
+									</g>
+								{/each}
+							</svg>
 						</div>
 					{:else if cs.type === 'social'}
-						<!-- 4. SOCIAL MEDIA: Kinetic Engagement Ticker & Live Feed Matrix -->
-						<div class="nb-hud">
-							<div class="nb-ticker-wrap" aria-hidden="true">
+						<!-- 4. SOCIAL MEDIA: Slanted Kinetic Ribbon & Floating Orbs -->
+						<div class="nb-hud--open social-open-stage">
+							<div class="nb-ticker-wrap social-ribbon" aria-hidden="true">
 								<div class="nb-ticker-track">
 									<span>+2.4M VIEWS • 18.4% ER • 42K FOLLOWERS • </span>
 									<span>+2.4M VIEWS • 18.4% ER • 42K FOLLOWERS • </span>
@@ -291,26 +299,30 @@
 								</div>
 							</div>
 
-							<div class="social-matrix-grid">
-								<div class="social-cell social-cell--accent">
-									<span class="social-cell-big">SOLA</span>
-									<div class="social-meter"><span style="width: 92%;"></span></div>
-								</div>
-								<div class="social-cell">
-									<span class="social-cell-big">1.2M ▶</span>
-									<div class="social-meter"><span style="width: 78%;"></span></div>
-								</div>
-								<div class="social-cell">
-									<span class="social-cell-big">18.4%</span>
-									<div class="social-meter"><span style="width: 86%;"></span></div>
-								</div>
+							<div class="social-orbs-row">
+								{#each [
+									{ val: '2.4M', label: 'VIEWS' },
+									{ val: '18.4%', label: 'ENGAGEMENT' },
+									{ val: '42K', label: 'FOLLOWERS' }
+								] as orb, oi}
+									<button
+										type="button"
+										class="social-orb {activeOrbIdx === oi ? 'is-hot' : ''}"
+										style="--oi: {oi};"
+										onmouseenter={() => (activeOrbIdx = oi)}
+										onclick={() => (activeOrbIdx = oi)}
+									>
+										<span class="social-orb-val">{orb.val}</span>
+										<span class="social-orb-lbl">{orb.label}</span>
+									</button>
+								{/each}
 							</div>
 						</div>
 					{:else if cs.type === 'print'}
 						<!-- 5. GRAPHICS & PRINT: CMYK Registration & Swiss Grid Proof -->
 						<div class="nb-hud">
 							<div class="nb-hud-bar">
-								<span class="nb-mono">A1 // 300 DPI</span>
+								<span class="nb-mono">A1 · 300 DPI</span>
 								<button
 									type="button"
 									class="nb-deploy-toggle {cmykSplit ? 'is-live' : ''}"
@@ -343,13 +355,13 @@
 							</div>
 						</div>
 					{:else if cs.type === '3d'}
-						<!-- 6. 3D MODELS: Interactive Wireframe Viewport & Axis Gimbal -->
-						<div class="nb-hud">
-							<div class="nb-hud-bar">
+						<!-- 6. 3D MODELS: Open-Canvas Interactive Wireframe Viewport -->
+						<div class="nb-hud--open">
+							<div class="open-meta-row">
 								<span class="nb-mono">X:{gimbalX}° Y:{gimbalY}° Z:{gimbalZ}°</span>
 								<button
 									type="button"
-									class="nb-deploy-toggle {meshMode === 'shaded' ? 'is-live' : ''}"
+									class="nb-pill-toggle {meshMode === 'shaded' ? 'is-live' : ''}"
 									onclick={() => (meshMode = meshMode === 'wireframe' ? 'shaded' : 'wireframe')}
 								>
 									{meshMode.toUpperCase()}
@@ -357,7 +369,7 @@
 							</div>
 
 							<div
-								class="cad-viewport-3d"
+								class="cad-viewport-3d cad-viewport-open"
 								onpointermove={handleViewportMove}
 								role="region"
 								aria-label="Interactive 3D Viewport"
@@ -365,7 +377,7 @@
 								<svg
 									viewBox="0 0 120 120"
 									class="cad-iso-svg {meshMode === 'shaded' ? 'is-shaded' : ''}"
-									style="transform: rotateX({gimbalX * 0.35}deg) rotateY({gimbalY * 0.45}deg);"
+									style="transform: rotateX({gimbalX * 0.45}deg) rotateY({gimbalY * 0.55}deg);"
 									aria-hidden="true"
 								>
 									<polygon
@@ -380,55 +392,47 @@
 							</div>
 						</div>
 					{:else}
-						<!-- 7. PACKAGING: Animated Structural Dieline Blueprint -->
-						<div class="nb-hud">
-							<div class="nb-hud-bar">
-								<span class="nb-mono">120 × 85MM</span>
+						<!-- 7. PACKAGING: Open-Canvas Animated SVG Dieline -->
+						<div class="nb-hud--open">
+							<div class="open-meta-row">
+								<span class="nb-mono">120 × 85MM · {activeCadPanel.toUpperCase()}</span>
 							</div>
 
-							<div class="pkg-blueprint-stage">
-								<svg class="pkg-march-svg" viewBox="0 0 360 140" fill="none" aria-hidden="true">
-									<rect
-										x="8"
-										y="8"
-										width="344"
-										height="124"
-										class="pkg-march-line"
-										stroke-width="1.5"
-										stroke-dasharray="6 4"
-									/>
-								</svg>
-
-								<div class="pkg-panels-row">
-									<button
-										type="button"
-										class="pkg-panel {activeCadPanel === 'front' ? 'is-hot' : ''}"
-										onmouseenter={() => (activeCadPanel = 'front')}
-										onclick={() => (activeCadPanel = 'front')}
-									>
-										<span class="nb-mono">FRONT</span>
-										<span class="pkg-brand">VERVE</span>
-									</button>
-
-									<button
-										type="button"
-										class="pkg-panel pkg-panel--flap {activeCadPanel === 'flap' ? 'is-hot' : ''}"
-										onmouseenter={() => (activeCadPanel = 'flap')}
-										onclick={() => (activeCadPanel = 'flap')}
-									>
-										<span class="nb-mono">SIDE</span>
-									</button>
-
-									<button
-										type="button"
-										class="pkg-panel {activeCadPanel === 'tuck' ? 'is-hot' : ''}"
-										onmouseenter={() => (activeCadPanel = 'tuck')}
-										onclick={() => (activeCadPanel = 'tuck')}
-									>
-										<span class="nb-mono">TUCK</span>
-									</button>
-								</div>
-							</div>
+							<svg class="pkg-open-svg" viewBox="0 0 360 130" fill="none" aria-label="Interactive structural dieline">
+								<g
+									class="pkg-svg-panel {activeCadPanel === 'front' ? 'is-hot' : ''}"
+									role="button"
+									tabindex="0"
+									onmouseenter={() => (activeCadPanel = 'front')}
+									onclick={() => (activeCadPanel = 'front')}
+									onkeydown={(e) => e.key === 'Enter' && (activeCadPanel = 'front')}
+								>
+									<rect x="12" y="16" width="136" height="98" class="pkg-march-line" stroke-width="1.5" stroke-dasharray="6 4" />
+									<text x="80" y="70" text-anchor="middle" class="pkg-svg-label">VERVE FRONT</text>
+								</g>
+								<g
+									class="pkg-svg-panel {activeCadPanel === 'flap' ? 'is-hot' : ''}"
+									role="button"
+									tabindex="0"
+									onmouseenter={() => (activeCadPanel = 'flap')}
+									onclick={() => (activeCadPanel = 'flap')}
+									onkeydown={(e) => e.key === 'Enter' && (activeCadPanel = 'flap')}
+								>
+									<polygon points="154,16 238,26 238,104 154,114" class="pkg-march-line" stroke-width="1.5" stroke-dasharray="6 4" />
+									<text x="196" y="69" text-anchor="middle" class="pkg-svg-label">SIDE FLAP</text>
+								</g>
+								<g
+									class="pkg-svg-panel {activeCadPanel === 'tuck' ? 'is-hot' : ''}"
+									role="button"
+									tabindex="0"
+									onmouseenter={() => (activeCadPanel = 'tuck')}
+									onclick={() => (activeCadPanel = 'tuck')}
+									onkeydown={(e) => e.key === 'Enter' && (activeCadPanel = 'tuck')}
+								>
+									<path d="M 244 26 L 336 26 L 348 40 L 348 90 L 336 104 L 244 104 Z" class="pkg-march-line" stroke-width="1.5" stroke-dasharray="6 4" />
+									<text x="294" y="69" text-anchor="middle" class="pkg-svg-label">TUCK</text>
+								</g>
+							</svg>
 						</div>
 					{/if}
 				</div>
@@ -530,7 +534,7 @@
 
 	.cs-kinetic-title {
 		margin: 0;
-		font-family: var(--font-heading, 'Space Grotesk', system-ui, sans-serif);
+		font-family: var(--font-heading, 'Bricolage Grotesque', system-ui, sans-serif);
 		font-size: clamp(1.75rem, 2.8vw, 2.45rem);
 		font-weight: 800;
 		line-height: 1.1;
@@ -570,11 +574,11 @@
 	}
 
 	:global(.dark) .cs-impact-block {
-		box-shadow: 4px 4px 0 #000000;
+		box-shadow: none;
 	}
 
 	.cs-impact-val {
-		font-family: var(--font-heading, 'Space Grotesk', sans-serif);
+		font-family: var(--font-heading, 'Bricolage Grotesque', sans-serif);
 		font-size: 1.25rem;
 		font-weight: 900;
 		letter-spacing: -0.01em;
@@ -587,6 +591,256 @@
 		font-weight: 800;
 		letter-spacing: 0.14em;
 		opacity: 0.85;
+	}
+
+	/* Open-Canvas Container-Free HUDs */
+	.nb-hud--open {
+		display: flex;
+		flex-direction: column;
+		gap: 1rem;
+		padding: 0.25rem 0;
+	}
+
+	.open-meta-row {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+	}
+
+	.nb-pill-toggle {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.45rem;
+		padding: 0.35rem 0.8rem;
+		border-radius: 999px;
+		border: 1.5px solid currentColor;
+		background: transparent;
+		color: inherit;
+		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+		font-size: 0.68rem;
+		font-weight: 800;
+		letter-spacing: 0.1em;
+		cursor: pointer;
+		transition: background-color 150ms ease, color 150ms ease, transform 150ms ease;
+	}
+
+	.nb-pill-toggle.is-live {
+		background: var(--service-accent);
+		color: var(--service-on-accent);
+		border-color: var(--service-accent);
+	}
+
+	.status-dot {
+		width: 7px;
+		height: 7px;
+		border-radius: 999px;
+		background: currentColor;
+	}
+
+	.brand-open-stage {
+		cursor: crosshair;
+		user-select: none;
+	}
+
+	.brand-dots-row {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+	}
+
+	.brand-ink-dot {
+		width: 22px;
+		height: 22px;
+		border-radius: 999px;
+		border: 2px solid rgba(128, 128, 128, 0.35);
+		cursor: pointer;
+		transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), border-color 150ms ease;
+	}
+
+	.brand-ink-dot.is-selected {
+		transform: scale(1.22);
+		border-color: currentColor;
+	}
+
+	.brand-kinetic-word {
+		font-family: var(--font-heading, 'Bricolage Grotesque', sans-serif);
+		font-size: clamp(2.8rem, 6.2vw, 4.6rem);
+		line-height: 0.92;
+		letter-spacing: -0.04em;
+		padding: 0.5rem 0;
+		transition: color 200ms ease;
+	}
+
+	.digital-live-val {
+		display: flex;
+		align-items: baseline;
+		gap: 0.65rem;
+	}
+
+	.digital-curve-svg {
+		width: 100%;
+		height: 135px;
+		overflow: visible;
+	}
+
+	.digital-curve-area {
+		fill: var(--service-accent);
+		opacity: 0.12;
+	}
+
+	.digital-curve-line {
+		stroke: var(--service-accent);
+		stroke-width: 2.5;
+		stroke-linecap: round;
+	}
+
+	.digital-curve-line.is-flowing {
+		stroke-dasharray: 10 6;
+		animation: flowCurve 1.4s linear infinite;
+	}
+
+	@keyframes flowCurve {
+		to {
+			stroke-dashoffset: -32;
+		}
+	}
+
+	.curve-node {
+		cursor: pointer;
+		outline: none;
+	}
+
+	.curve-hit {
+		fill: transparent;
+	}
+
+	.curve-dot {
+		fill: var(--service-accent);
+		stroke: var(--bg-light, #fffaf4);
+		stroke-width: 2;
+		transition: r 150ms ease;
+	}
+
+	:global(.dark) .curve-dot {
+		stroke: #141418;
+	}
+
+	.curve-lbl {
+		fill: currentColor;
+		opacity: 0.55;
+		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+		font-size: 9px;
+		font-weight: 800;
+		letter-spacing: 0.08em;
+	}
+
+	.curve-node.is-active .curve-lbl {
+		opacity: 1;
+		fill: var(--service-accent);
+	}
+
+	.social-ribbon {
+		transform: rotate(-1.5deg);
+		border-top: none;
+		border-bottom: none;
+	}
+
+	.social-orbs-row {
+		display: flex;
+		align-items: center;
+		justify-content: space-around;
+		gap: 0.85rem;
+		padding: 0.75rem 0;
+	}
+
+	.social-orb {
+		width: 96px;
+		height: 96px;
+		border-radius: 999px;
+		border: 1.5px solid currentColor;
+		background: transparent;
+		color: inherit;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 0.15rem;
+		cursor: pointer;
+		animation: orbFloat 3.6s ease-in-out infinite;
+		animation-delay: calc(var(--oi, 0) * 0.6s);
+		transition:
+			background-color 180ms ease,
+			color 180ms ease,
+			transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+			border-color 180ms ease;
+	}
+
+	.social-orb.is-hot {
+		background: var(--service-accent);
+		color: var(--service-on-accent);
+		border-color: var(--service-accent);
+		transform: scale(1.1);
+	}
+
+	.social-orb-val {
+		font-family: var(--font-heading, 'Bricolage Grotesque', sans-serif);
+		font-size: 1.15rem;
+		font-weight: 900;
+		line-height: 1;
+	}
+
+	.social-orb-lbl {
+		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+		font-size: 0.56rem;
+		font-weight: 800;
+		letter-spacing: 0.1em;
+		opacity: 0.78;
+	}
+
+	@keyframes orbFloat {
+		0%, 100% {
+			transform: translateY(0px);
+		}
+		50% {
+			transform: translateY(-6px);
+		}
+	}
+
+	.cad-viewport-open {
+		min-height: 165px;
+		background: transparent;
+	}
+
+	.pkg-open-svg {
+		width: 100%;
+		height: 135px;
+		overflow: visible;
+	}
+
+	.pkg-svg-panel {
+		cursor: pointer;
+		outline: none;
+		transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+	}
+
+	.pkg-svg-panel .pkg-march-line {
+		fill: transparent;
+		transition: fill 200ms ease;
+	}
+
+	.pkg-svg-panel.is-hot .pkg-march-line {
+		fill: var(--service-tint);
+		stroke: var(--service-accent);
+	}
+
+	.pkg-svg-label {
+		fill: currentColor;
+		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+		font-size: 9px;
+		font-weight: 800;
+		letter-spacing: 0.12em;
+		pointer-events: none;
 	}
 
 	/* Shared Sharp HUD Frame */
@@ -866,7 +1120,7 @@
 	}
 
 	.brand-aa-kinetic {
-		font-family: var(--font-heading, 'Space Grotesk', sans-serif);
+		font-family: var(--font-heading, 'Bricolage Grotesque', sans-serif);
 		font-size: 2.5rem;
 		font-weight: 900;
 		line-height: 1;
@@ -895,7 +1149,7 @@
 	}
 
 	.brand-k-box {
-		font-family: var(--font-heading, 'Space Grotesk', sans-serif);
+		font-family: var(--font-heading, 'Bricolage Grotesque', sans-serif);
 		font-size: 2.2rem;
 		font-weight: 900;
 		line-height: 1;
@@ -973,7 +1227,7 @@
 	}
 
 	.digital-big-num {
-		font-family: var(--font-heading, 'Space Grotesk', sans-serif);
+		font-family: var(--font-heading, 'Bricolage Grotesque', sans-serif);
 		font-size: 1.85rem;
 		font-weight: 900;
 		line-height: 1.05;
@@ -1124,7 +1378,7 @@
 	}
 
 	.social-cell-big {
-		font-family: var(--font-heading, 'Space Grotesk', sans-serif);
+		font-family: var(--font-heading, 'Bricolage Grotesque', sans-serif);
 		font-size: 1.15rem;
 		font-weight: 900;
 		line-height: 1.1;
@@ -1214,7 +1468,7 @@
 	}
 
 	.proof-word {
-		font-family: var(--font-heading, 'Space Grotesk', sans-serif);
+		font-family: var(--font-heading, 'Bricolage Grotesque', sans-serif);
 		font-size: 1.45rem;
 		font-weight: 900;
 		line-height: 0.95;
@@ -1377,7 +1631,7 @@
 	}
 
 	.pkg-brand {
-		font-family: var(--font-heading, 'Space Grotesk', sans-serif);
+		font-family: var(--font-heading, 'Bricolage Grotesque', sans-serif);
 		font-size: 1.15rem;
 		font-weight: 900;
 	}

@@ -209,10 +209,9 @@
 	<article class="post-detail">
 		<header class="header-section">
 			<div class="meta">
-				<span class="category">DESIGN | MANIFESTO</span>
+				<h1 class="category">{post.title}</h1>
 				<time class="date">{post.date}</time>
 			</div>
-			<h1 class="title">{post.title}</h1>
 		</header>
 
 		<div class="image-hero">
@@ -283,7 +282,7 @@
 		color: var(--color-3);
 		border: 3px solid #000;
 		box-shadow: 4px 4px 0px #000;
-		font-family: 'Space Mono', monospace;
+		font-family: var(--font-heading);
 		font-size: 0.78rem;
 		font-weight: 900;
 		letter-spacing: 0.05em;
@@ -351,34 +350,30 @@
 		display: flex;
 		justify-content: space-between;
 		align-items: center;
+		gap: 1rem;
 		border-bottom: 4px solid #000;
-		padding-bottom: 1.5rem;
+		padding-bottom: 1.25rem;
 		margin-bottom: 2rem;
 	}
 
 	.category {
+		font-family: var(--font-secondary, 'Unbounded', sans-serif);
 		font-weight: 900;
 		background: #000;
 		color: var(--color-1);
 		padding: 0.2rem 0.8rem;
 		font-size: 0.8rem;
+		line-height: 1.3;
+		text-transform: uppercase;
+		margin: 0;
 	}
 
 	.date {
 		font-weight: 700;
 		font-size: 0.9rem;
 		opacity: 0.6;
-		font-family: 'Space Mono', monospace;
-	}
-
-	.title {
 		font-family: var(--font-heading);
-		font-size: clamp(2.5rem, 8vw, 5rem);
-		line-height: 0.9;
-		letter-spacing: -0.04em;
-		margin: 0;
-		color: var(--color-3);
-		text-transform: uppercase;
+		flex-shrink: 0;
 	}
 
 	.image-hero {
@@ -415,7 +410,7 @@
 		line-height: 1.65;
 		white-space: pre-wrap;
 		color: var(--color-3);
-		font-family: 'Space Mono', monospace;
+		font-family: var(--font-heading);
 		font-weight: 400;
 		column-count: 1;
 		margin-bottom: 2rem;
@@ -440,8 +435,8 @@
 		border-left: 4px solid var(--color-1);
 		padding: 0.22rem 0.65rem;
 		margin: 1.35rem 0 0.25rem;
-		font-size: 1.04em;
-		font-weight: 900;
+		font-size: 0.98em;
+		font-weight: 500;
 		letter-spacing: 0.02em;
 		line-height: 1.35;
 	}
@@ -511,8 +506,8 @@
 			border: none;
 			box-shadow: none;
 		}
-		.title {
-			font-size: 2.5rem;
+		.category {
+			font-size: 0.72rem;
 		}
 		.image-hero {
 			margin-bottom: 3rem;

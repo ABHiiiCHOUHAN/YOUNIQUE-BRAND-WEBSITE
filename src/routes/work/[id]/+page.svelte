@@ -2034,7 +2034,7 @@
 	}
 
 	.val {
-		font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+		font-family: var(--font-heading, 'Bricolage Grotesque', system-ui, -apple-system, sans-serif);
 		font-size: clamp(1.15rem, 1.8vw, 1.45rem);
 		font-weight: 700;
 		margin-top: 0;

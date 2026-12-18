@@ -179,8 +179,6 @@
 								<iframe
 									src="https://www.youtube.com/embed/{activeYoutubeId}?autoplay=1&rel=0&modestbranding=1&playsinline=1&loop=1&playlist={activeYoutubeId}"
 									title={activeItem.title || 'YouTube Reel'}
-									width="100%"
-									height="100%"
 									class="reel-iframe-el"
 									allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
 									allowfullscreen
@@ -208,8 +206,6 @@
 							<iframe
 								src="https://www.instagram.com/reel/{activeInstagramId}/embed/"
 								title={activeItem.title || 'Instagram Reel'}
-								width="100%"
-								height="100%"
 								class="reel-iframe-el"
 								allowtransparency="true"
 								allowfullscreen

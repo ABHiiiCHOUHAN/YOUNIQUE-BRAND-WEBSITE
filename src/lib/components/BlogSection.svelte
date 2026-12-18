@@ -208,7 +208,7 @@
 	}
 
 	.sub {
-		font-family: 'Space Mono', monospace;
+		font-family: var(--font-heading);
 		font-weight: 700;
 		font-size: clamp(1.4rem, 4vw, 3rem); /* BIG */
 		color: var(--color-3);
@@ -400,7 +400,7 @@
 		font-weight: 700;
 		color: var(--color-3);
 		text-transform: uppercase;
-		font-family: 'Space Mono', monospace;
+		font-family: var(--font-heading);
 	}
 
 	.post-num {
@@ -419,7 +419,7 @@
 	}
 
 	.excerpt {
-		font-family: 'Space Mono', monospace;
+		font-family: var(--font-heading);
 		font-size: 0.9rem;
 		line-height: 1.5;
 		color: var(--color-3);
@@ -443,7 +443,7 @@
 		transition:
 			transform 0.2s,
 			box-shadow 0.2s;
-		font-family: 'Space Mono', monospace;
+		font-family: var(--font-heading);
 	}
 
 	.read-btn:hover {

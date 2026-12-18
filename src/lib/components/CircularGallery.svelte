@@ -866,7 +866,7 @@
 
 	.hud-brand {
 		margin: 0;
-		font-family: var(--font-heading, 'Space Grotesk', system-ui, sans-serif);
+		font-family: var(--font-heading, 'Bricolage Grotesque', system-ui, sans-serif);
 		font-size: clamp(0.95rem, 1.5vw, 1.2rem);
 		font-weight: 900;
 		letter-spacing: 0.03em;

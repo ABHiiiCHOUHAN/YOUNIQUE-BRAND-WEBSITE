@@ -50,7 +50,7 @@ html {
 	--color-5: #fffaf4;
 	--color-6: #47757d;
 
-	--font-heading: 'Space Grotesk', system-ui, sans-serif;
+	--font-heading: 'Bricolage Grotesque', system-ui, sans-serif;
 	--font-secondary: 'Unbounded', system-ui, sans-serif;
 	--font-special: 'Georgia', serif;
 	--font-erica: 'Kubizmus Demo', var(--font-heading);
@@ -338,7 +338,7 @@ h4 {
 }
 
 .footer-tagline {
-	font-family: 'Space Mono', monospace;
+	font-family: var(--font-heading);
 	font-size: 1.4rem;
 	font-weight: 700;
 	max-width: 25ch;

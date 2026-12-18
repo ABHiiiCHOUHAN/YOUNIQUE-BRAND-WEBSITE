@@ -73,7 +73,7 @@
 <section class="mv-section" aria-label="3D Studio Viewport">
 	<!-- Section Header -->
 	<div class="mv-header">
-		<h2 class="mv-heading">STUDIO VIEWPORT // CGI</h2>
+		<h2 class="mv-heading">STUDIO VIEWPORT</h2>
 		<p class="mv-lead">
 			Physically based shaders, studio light rigs, and high-poly geometry inspected at 1:1 scale.
 		</p>
@@ -86,8 +86,8 @@
 				<!-- Top CAD Toolbar -->
 				<div class="mv-toolbar">
 					<div class="mv-toolbar-left">
-						<span class="mv-mono-muted">PERSP // VIEWPORT</span>
-						<span class="mv-cam-badge">{activeCam.code} // {activeCam.name}</span>
+						<span class="mv-mono-muted">PERSP VIEWPORT</span>
+						<span class="mv-cam-badge">{activeCam.name}</span>
 					</div>
 
 					<button
@@ -185,7 +185,7 @@
 							<img src={cam.url} alt={cam.name} loading="lazy" />
 						</div>
 						<div class="mv-preset-meta">
-							<div class="mv-preset-code">{cam.code} // {cam.name}</div>
+							<div class="mv-preset-code">{cam.name}</div>
 							<div class="mv-preset-spec">{cam.spec}</div>
 						</div>
 					</button>

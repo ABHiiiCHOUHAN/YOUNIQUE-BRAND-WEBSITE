@@ -606,7 +606,7 @@
 		transform: translateX(-50%);
 		text-align: center;
 		color: var(--color-3, #393839);
-		font-family: var(--font-heading, 'Space Grotesk', system-ui, sans-serif);
+		font-family: var(--font-heading, 'Bricolage Grotesque', system-ui, sans-serif);
 		width: max-content;
 		max-width: min(420px, calc(100vw - 2rem));
 		animation: fadeBlurIn 0.45s cubic-bezier(0.2, 1, 0.3, 1) forwards;

@@ -682,7 +682,7 @@
 		top: -1.35rem;
 		right: 0.25rem;
 		font-size: 0.75rem;
-		font-family: 'Space Grotesk', sans-serif;
+		font-family: var(--font-heading, 'Bricolage Grotesque', sans-serif);
 		font-weight: 900;
 		color: #ff4d4d;
 		text-transform: uppercase;
