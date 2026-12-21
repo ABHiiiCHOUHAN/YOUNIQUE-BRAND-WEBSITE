@@ -4,11 +4,11 @@
     <img src="static/assets/brand/footer-logo.png" alt="YOUNIQUE Design Studio Logo" width="420" />
   </a>
 
-  # YOUNIQUE Design Studio
+# YOUNIQUE Design Studio
 
-  **DEFY THE DEFAULT.**
+**DEFY THE DEFAULT.**
 
-  A high-contrast, neobrutalist creative agency website and interactive portfolio built with **SvelteKit 2**, **Svelte 5**, **Three.js**, **OGL**, and **GSAP**.
+A high-contrast, neobrutalist creative agency website and interactive portfolio built with **SvelteKit 2**, **Svelte 5**, **Three.js**, **OGL**, and **GSAP**.
 
   <p>
     <img src="https://img.shields.io/badge/Svelte-5-FF3E00?style=for-the-badge&logo=svelte&logoColor=white" alt="Svelte 5" />
@@ -37,6 +37,7 @@
 This repository powers the **YOUNIQUE Design Studio** web platform — combining bold editorial typography, tactile neobrutalist visuals, and custom interactive showcases for every creative discipline.
 
 It ships as a full-stack SvelteKit application with:
+
 - A kinetic, animated landing experience (`DEFY THE DEFAULT`)
 - Dedicated interactive showcase canvases for all **7 core services**
 - A 3D interactive **Logofolio** dome
@@ -50,15 +51,15 @@ It ships as a full-stack SvelteKit application with:
 
 Each service in `/work/[id]` renders a custom, tactile stage rather than a static image grid:
 
-| Service | Component | Experience |
-| --- | --- | --- |
-| **Brand Identity** | `ServiceCaseStudyHUD.svelte` | High-contrast identity boards, typography specimens, and brand system highlights |
-| **Digital Experiences** | `DigitalStage.svelte` | Interactive zoomable web-system showcase on an edge-to-edge blueprint grid |
-| **Social Media Management** | `CircularGallery.svelte` | WebGL/OGL circular carousel with click-to-zoom focus and kinetic brand story callouts |
-| **Video Editing** | `VideoReelStudio.svelte` | Interactive reel deck with YouTube facade players and neobrutalist controls |
-| **Graphics & Print** | `PaperCrumple.svelte` | Pannable & zoomable tactile print canvas with drag affordances |
-| **3D Models** | `ModelStudioViewport.svelte` | Three.js interactive 3D viewport experience |
-| **Packaging Design** | `DriftWall.svelte` | Full-bleed drifting perspective wall with click-to-center zoom |
+| Service                     | Component                    | Experience                                                                            |
+| --------------------------- | ---------------------------- | ------------------------------------------------------------------------------------- |
+| **Brand Identity**          | `ServiceCaseStudyHUD.svelte` | High-contrast identity boards, typography specimens, and brand system highlights      |
+| **Digital Experiences**     | `DigitalStage.svelte`        | Interactive zoomable web-system showcase on an edge-to-edge blueprint grid            |
+| **Social Media Management** | `CircularGallery.svelte`     | WebGL/OGL circular carousel with click-to-zoom focus and kinetic brand story callouts |
+| **Video Editing**           | `VideoReelStudio.svelte`     | Interactive reel deck with YouTube facade players and neobrutalist controls           |
+| **Graphics & Print**        | `PaperCrumple.svelte`        | Pannable & zoomable tactile print canvas with drag affordances                        |
+| **3D Models**               | `ModelStudioViewport.svelte` | Three.js interactive 3D viewport experience                                           |
+| **Packaging Design**        | `DriftWall.svelte`           | Full-bleed drifting perspective wall with click-to-center zoom                        |
 
 ---
 
@@ -77,15 +78,15 @@ Each service in `/work/[id]` renders a custom, tactile stage rather than a stati
 
 ## Tech Stack
 
-| Category | Technology |
-| --- | --- |
-| Framework | [SvelteKit 2](https://svelte.dev/docs/kit) + [Svelte 5](https://svelte.dev) |
-| Build Tool | [Vite 7](https://vite.dev) |
-| Styling | [Tailwind CSS v4](https://tailwindcss.com) + Scoped Component CSS |
+| Category    | Technology                                                                                        |
+| ----------- | ------------------------------------------------------------------------------------------------- |
+| Framework   | [SvelteKit 2](https://svelte.dev/docs/kit) + [Svelte 5](https://svelte.dev)                       |
+| Build Tool  | [Vite 7](https://vite.dev)                                                                        |
+| Styling     | [Tailwind CSS v4](https://tailwindcss.com) + Scoped Component CSS                                 |
 | Motion & 3D | [GSAP 3](https://gsap.com), [Three.js](https://threejs.org), [OGL](https://github.com/oframe/ogl) |
-| Security | `isomorphic-dompurify`, `sanitize-html`, HMAC Session Auth, Rate Limiting |
-| Formatting | Prettier (`prettier-plugin-svelte`, `prettier-plugin-tailwindcss`) |
-| Adapter | `@sveltejs/adapter-auto` |
+| Security    | `isomorphic-dompurify`, `sanitize-html`, HMAC Session Auth, Rate Limiting                         |
+| Formatting  | Prettier (`prettier-plugin-svelte`, `prettier-plugin-tailwindcss`)                                |
+| Adapter     | `@sveltejs/adapter-auto`                                                                          |
 
 ---
 
@@ -171,13 +172,13 @@ npm run dev
 
 ### Available Scripts
 
-| Command | Description |
-| --- | --- |
-| `npm run dev` | Start the local Vite development server |
-| `npm run build` | Build the production bundle |
-| `npm run preview` | Preview the production build locally |
-| `npm run lint` | Check code formatting with Prettier |
-| `npm run format` | Auto-format the codebase with Prettier |
+| Command           | Description                             |
+| ----------------- | --------------------------------------- |
+| `npm run dev`     | Start the local Vite development server |
+| `npm run build`   | Build the production bundle             |
+| `npm run preview` | Preview the production build locally    |
+| `npm run lint`    | Check code formatting with Prettier     |
+| `npm run format`  | Auto-format the codebase with Prettier  |
 
 ---
 
