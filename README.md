@@ -4,7 +4,7 @@
     <img src="static/assets/brand/footer-logo.png" alt="YOUNIQUE Design Studio Logo" width="420" />
   </a>
 
-  # YOUNIQUE Design Studio
+  # YOUNIQUE PRODUCTIONS
 
   **DEFY THE DEFAULT.**
 
